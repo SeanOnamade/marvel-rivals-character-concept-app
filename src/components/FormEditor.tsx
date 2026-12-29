@@ -1,13 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, HERO_ICONS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
-import { downloadTemplate, loadTemplateFromFile } from '../utils';
-import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, Download, FolderOpen, Wand2, Loader2, Palette, Swords, FileText, Image } from 'lucide-react';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
+import { loadTemplateFromFile } from '../utils';
+import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Wand2, Loader2, Palette, Swords, FileText, Image } from 'lucide-react';
 import { removeBackground } from '@imgly/background-removal';
 import ImageCropEditor from './ImageCropEditor';
-import CropClipboardButtons from './CropClipboardButtons';
 import CollapsibleSection from './CollapsibleSection';
 import AbilityIconGallery from './AbilityIconGallery';
 import IconPositionControls from './IconPositionControls';
+import IconSizeControls from './IconSizeControls';
+import TeamUpHeroesEditor from './TeamUpHeroesEditor';
+import SaveTemplateButton from './SaveTemplateButton';
 
 interface FormEditorProps {
     heroData: HeroData;
@@ -172,6 +174,31 @@ const ConsoleButtonSelect: React.FC<ConsoleButtonSelectProps> = ({
     );
 };
 
+// Hotkey input for page blocks: free text on PC, a button list on console
+interface HotkeyFieldProps {
+    isPC: boolean;
+    hotkey: string;
+    hotkeyConsole?: string;
+    onChange: (field: 'hotkey' | 'hotkeyConsole', value: string) => void;
+    options?: { value: string; label: string }[];
+}
+
+const HotkeyField: React.FC<HotkeyFieldProps> = ({ isPC, hotkey, hotkeyConsole, onChange, options }) => (
+    isPC ? (
+        <input
+            type="text"
+            value={hotkey}
+            onChange={(e) => onChange('hotkey', e.target.value)}
+            placeholder="Hotkey"
+            className="w-20 bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
+        />
+    ) : (
+        <div className="w-32">
+            <ConsoleButtonSelect value={hotkeyConsole || ''} onChange={(val) => onChange('hotkeyConsole', val)} options={options} />
+        </div>
+    )
+);
+
 // Preset banner colors
 const BANNER_PRESETS = [
     { name: 'Red', color: '#dc2626' },
@@ -191,7 +218,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     const [activeTab, setActiveTab] = useState<EditorTab>('appearance');
     const [showCropEditor, setShowCropEditor] = useState(false);
     const [showLogoCropEditor, setShowLogoCropEditor] = useState(false); // Logo crop editor
-    const [characterCropEditorId, setCharacterCropEditorId] = useState<string | null>(null); // Team-up ID for character crop editor
     const [showMainPageIconCrop, setShowMainPageIconCrop] = useState(false); // Page 1 icon crop editor
     const [foldExpanded, setFoldExpanded] = useState(false);
     const [heroImageExpanded, setHeroImageExpanded] = useState(false);
@@ -215,8 +241,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         thumbnail?: string;
     } | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
-    const [isDownloading, setIsDownloading] = useState(false);
-    const [showNoPreviewWarning, setShowNoPreviewWarning] = useState(false);
     const [isRemovingBackground, setIsRemovingBackground] = useState(false);
     const [bgRemovalError, setBgRemovalError] = useState<string | null>(null);
     const [isRemovingLogoBg, setIsRemovingLogoBg] = useState(false);
@@ -370,30 +394,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         
         // Reset input so the same file can be loaded again
         e.target.value = '';
-    };
-
-    const handleDownloadTemplate = async () => {
-        // Check if preview is visible for thumbnail capture
-        if (!rendererRef?.current) {
-            setShowNoPreviewWarning(true);
-            return;
-        }
-        
-        await executeDownload(true);
-    };
-
-    const executeDownload = async (withThumbnail: boolean) => {
-        setIsDownloading(true);
-        setShowNoPreviewWarning(false);
-        try {
-            await downloadTemplate(
-                heroData, 
-                displaySettings, 
-                withThumbnail ? rendererRef?.current : null
-            );
-        } finally {
-            setIsDownloading(false);
-        }
     };
 
     const confirmLoadTemplate = () => {
@@ -583,11 +583,15 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Team-up handlers
-    const updateTeamUp = (id: string, field: keyof TeamUpAbility, value: string | number | boolean | IconOffset | undefined) => {
+    const patchTeamUp = (id: string, updates: Partial<TeamUpAbility>) => {
         const newTeamUps = heroData.teamUpAbilities.map(tu =>
-            tu.id === id ? { ...tu, [field]: value } : tu
+            tu.id === id ? { ...tu, ...updates } : tu
         );
         onChange({ ...heroData, teamUpAbilities: newTeamUps });
+    };
+
+    const updateTeamUp = (id: string, field: keyof TeamUpAbility, value: string | number | boolean | IconOffset | undefined) => {
+        patchTeamUp(id, { [field]: value });
     };
 
     const addTeamUp = () => {
@@ -596,78 +600,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
 
     const removeTeamUp = (id: string) => {
         onChange({ ...heroData, teamUpAbilities: heroData.teamUpAbilities.filter(tu => tu.id !== id) });
-    };
-
-    // Team-up partner icons handlers
-    const addPartnerIcon = (teamUpId: string, iconUrl: string) => {
-        const newTeamUps = heroData.teamUpAbilities.map(tu => {
-            if (tu.id === teamUpId) {
-                const currentIcons = tu.partnerIcons || [];
-                return { ...tu, partnerIcons: [...currentIcons, iconUrl] };
-            }
-            return tu;
-        });
-        onChange({ ...heroData, teamUpAbilities: newTeamUps });
-    };
-
-    const removePartnerIcon = (teamUpId: string, iconIndex: number) => {
-        const newTeamUps = heroData.teamUpAbilities.map(tu => {
-            if (tu.id === teamUpId) {
-                const newIcons = [...(tu.partnerIcons || [])];
-                newIcons.splice(iconIndex, 1);
-                return { ...tu, partnerIcons: newIcons };
-            }
-            return tu;
-        });
-        onChange({ ...heroData, teamUpAbilities: newTeamUps });
-    };
-
-    // Character image handlers for team-ups
-    const updateCharacterImageCrop = (teamUpId: string, crop: CropBounds) => {
-        const newTeamUps = heroData.teamUpAbilities.map(tu => {
-            if (tu.id === teamUpId) {
-                return { ...tu, characterImageCrop: crop };
-            }
-            return tu;
-        });
-        onChange({ ...heroData, teamUpAbilities: newTeamUps });
-        setCharacterCropEditorId(null);
-    };
-
-    const uploadCharacterImage = (teamUpId: string, dataUrl: string) => {
-        const newTeamUps = heroData.teamUpAbilities.map(tu => {
-            if (tu.id === teamUpId) {
-                return { 
-                    ...tu, 
-                    characterImage: dataUrl, 
-                    characterImageUseCustom: true,
-                    characterImageCrop: getDefaultCropBounds() // Reset crop for new image
-                };
-            }
-            return tu;
-        });
-        onChange({ ...heroData, teamUpAbilities: newTeamUps });
-    };
-
-    const clearCharacterImage = (teamUpId: string) => {
-        const newTeamUps = heroData.teamUpAbilities.map(tu => {
-            if (tu.id === teamUpId) {
-                return { 
-                    ...tu, 
-                    characterImage: undefined, 
-                    characterImageUseCustom: false,
-                    characterImageCrop: heroData.portraitSettings?.crop // Reset to hero's crop
-                };
-            }
-            return tu;
-        });
-        onChange({ ...heroData, teamUpAbilities: newTeamUps });
-    };
-
-    // Get the current team-up being edited for crop
-    const getTeamUpForCrop = () => {
-        if (!characterCropEditorId) return null;
-        return heroData.teamUpAbilities.find(tu => tu.id === characterCropEditorId);
     };
 
     // Ability handlers
@@ -758,7 +690,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         onChange({ ...heroData, additionalPages: newPages });
     };
 
-    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | boolean | IconOffset) => {
+    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
         const newPages = heroData.additionalPages?.map(page => {
             if (page.id === pageId) {
                 const newAbilities = page.abilities.map(a =>
@@ -1157,14 +1089,14 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                 <div className="mt-4 pt-4 border-t border-marvel-border">
                     <h4 className="text-sm font-semibold mb-2 text-gray-300">Your Templates</h4>
                     <div className="flex flex-wrap gap-2">
-                        <button
-                            onClick={handleDownloadTemplate}
-                            disabled={isDownloading}
-                            className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 rounded text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        <SaveTemplateButton
+                            heroData={heroData}
+                            displaySettings={displaySettings}
+                            rendererRef={rendererRef}
+                            className="px-3 py-2 bg-green-600 hover:bg-green-500 rounded text-sm"
                         >
-                            <Download className={`w-4 h-4 ${isDownloading ? 'animate-pulse' : ''}`} />
-                            {isDownloading ? 'Saving...' : 'Download Template'}
-                        </button>
+                            Save Template
+                        </SaveTemplateButton>
                         <button
                             onClick={() => templateInputRef.current?.click()}
                             className="flex items-center gap-2 px-3 py-2 bg-purple-600 hover:bg-purple-500 rounded text-sm transition-colors"
@@ -2263,223 +2195,12 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         </div>
                         <ColoredTextarea value={teamUp.description} onChange={(val) => updateTeamUp(teamUp.id, 'description', val)} placeholder="Description" rows={2} />
                         
-                        {/* Team-Up Heroes Section */}
-                        <details className="mt-2 pt-2 border-t border-marvel-border group">
-                            <summary className="text-xs text-marvel-yellow font-bold cursor-pointer hover:text-marvel-accent flex items-center gap-2 list-none">
-                                <ChevronRight className="w-3 h-3 transition-transform group-open:rotate-90" />
-                                Team-Up Heroes
-                            </summary>
-                            <div className="mt-2 space-y-3">
-                                {/* Anchor Selection (when hero is not anchor) */}
-                                {teamUp.isAnchor === false && (
-                                    <div className="p-2 bg-marvel-metal rounded">
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <span className="text-xs text-yellow-400 font-bold">ANCHOR:</span>
-                                            {teamUp.anchorIcon ? (
-                                                <div className="relative group">
-                                                    <div className="w-8 h-8 rounded overflow-hidden border-2 border-yellow-500">
-                                                        <img src={teamUp.anchorIcon} alt="" className="w-full h-full object-cover" />
-                                                    </div>
-                                                    <button 
-                                                        onClick={() => updateTeamUp(teamUp.id, 'anchorIcon', undefined)}
-                                                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                                    >
-                                                        ×
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <span className="text-xs text-gray-500 italic">Click a hero below to set</span>
-                                            )}
-                                        </div>
-                                        <div className="grid grid-cols-8 gap-1 max-h-20 overflow-y-auto">
-                                            {HERO_ICONS.map((hero) => (
-                                                <button
-                                                    key={hero.path}
-                                                    onClick={() => updateTeamUp(teamUp.id, 'anchorIcon', hero.path)}
-                                                    className={`w-6 h-6 rounded overflow-hidden border transition-all hover:border-yellow-500 ${
-                                                        teamUp.anchorIcon === hero.path ? 'border-yellow-500 ring-1 ring-yellow-500' : 'border-transparent'
-                                                    }`}
-                                                    title={hero.name}
-                                                >
-                                                    <img src={hero.path} alt={hero.name} className="w-full h-full object-cover" />
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Character Image (for your hero in the team-up) */}
-                                <div className="p-2 bg-marvel-metal rounded">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <span className="text-xs text-blue-400 font-bold">YOUR CHARACTER:</span>
-                                            {teamUp.characterImageUseCustom && teamUp.characterImage && (
-                                                <button 
-                                                    onClick={() => clearCharacterImage(teamUp.id)}
-                                                    className="text-xs text-gray-500 hover:text-red-400 transition-colors"
-                                                >
-                                                    Use Hero Image
-                                                </button>
-                                            )}
-                                        </div>
-                                        <div className="flex items-start gap-3">
-                                            {/* Preview of current character image */}
-                                            <div className="relative">
-                                                <div className="w-12 h-12 rounded overflow-hidden border-2 border-blue-500 bg-marvel-dark relative">
-                                                    {(() => {
-                                                        const imageUrl = teamUp.characterImageUseCustom && teamUp.characterImage
-                                                            ? teamUp.characterImage
-                                                            : heroData.portraitImage;
-                                                        const cropBounds = teamUp.characterImageUseCustom && teamUp.characterImage
-                                                            ? teamUp.characterImageCrop
-                                                            : (teamUp.characterImageCrop || heroData.portraitSettings?.crop);
-                                                        
-                                                        if (!imageUrl) {
-                                                            return <div className="w-full h-full bg-gradient-to-br from-gray-600/30 to-transparent" />;
-                                                        }
-                                                        
-                                                        // Apply cropping similar to PartnerIcon
-                                                        const hasCrop = cropBounds && (cropBounds.top > 0 || cropBounds.left > 0 || cropBounds.right > 0 || cropBounds.bottom > 0);
-                                                        
-                                                        if (hasCrop && cropBounds) {
-                                                            const visibleWidth = 100 - cropBounds.left - cropBounds.right;
-                                                            const visibleHeight = 100 - cropBounds.top - cropBounds.bottom;
-                                                            const scale = Math.max(100 / visibleWidth, 100 / visibleHeight);
-                                                            const centerX = cropBounds.left + visibleWidth / 2;
-                                                            const centerY = cropBounds.top + visibleHeight / 2;
-                                                            
-                                                            return (
-                                                                <div style={{
-                                                                    position: 'absolute',
-                                                                    width: `${scale * 100}%`,
-                                                                    height: `${scale * 100}%`,
-                                                                    left: `${50 - centerX * scale}%`,
-                                                                    top: `${50 - centerY * scale}%`,
-                                                                }}>
-                                                                    <img src={imageUrl} alt="" style={{
-                                                                        width: '100%',
-                                                                        height: '100%',
-                                                                        objectFit: 'contain',
-                                                                        objectPosition: 'center',
-                                                                    }} />
-                                                                </div>
-                                                            );
-                                                        }
-                                                        
-                                                        return <img src={imageUrl} alt="" className="w-full h-full object-cover" />;
-                                                    })()}
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Actions */}
-                                            <div className="flex-1 space-y-1">
-                                                <p className="text-[10px] text-gray-500">
-                                                    {teamUp.characterImageUseCustom && teamUp.characterImage 
-                                                        ? 'Using custom image' 
-                                                        : 'Using hero image (cropped)'}
-                                                    {' · '}
-                                                    {teamUp.isAnchor !== false 
-                                                        ? 'Shows first (anchor)' 
-                                                        : 'Shows after anchor'}
-                                                </p>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {/* Crop button */}
-                                                    <button
-                                                        onClick={() => setCharacterCropEditorId(teamUp.id)}
-                                                        disabled={!heroData.portraitImage && !teamUp.characterImage}
-                                                        className="flex items-center gap-1 px-2 py-1 text-xs bg-marvel-dark border border-marvel-border rounded hover:border-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        <Crop className="w-3 h-3" />
-                                                        Adjust Crop
-                                                    </button>
-                                                    <CropClipboardButtons
-                                                        crop={(teamUp.characterImageUseCustom && teamUp.characterImage
-                                                            ? teamUp.characterImageCrop
-                                                            : (teamUp.characterImageCrop || heroData.portraitSettings?.crop)) || getDefaultCropBounds()}
-                                                        onPaste={(crop) => updateCharacterImageCrop(teamUp.id, crop)}
-                                                        disabled={!heroData.portraitImage && !teamUp.characterImage}
-                                                    />
-                                                    
-                                                    {/* Upload custom image button */}
-                                                    <label className="flex items-center gap-1 px-2 py-1 text-xs bg-marvel-dark border border-marvel-border rounded hover:border-marvel-yellow cursor-pointer transition-colors">
-                                                        <Upload className="w-3 h-3" />
-                                                        Upload New
-                                                        <input 
-                                                            type="file" 
-                                                            accept="image/*" 
-                                                            className="hidden"
-                                                            onChange={(e) => {
-                                                                const file = e.target.files?.[0];
-                                                                if (file) {
-                                                                    const reader = new FileReader();
-                                                                    reader.onload = (event) => {
-                                                                        uploadCharacterImage(teamUp.id, event.target?.result as string);
-                                                                    };
-                                                                    reader.readAsDataURL(file);
-                                                                }
-                                                                e.target.value = '';
-                                                            }}
-                                                        />
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                {/* Partners Selection */}
-                                <div className="p-2 bg-marvel-metal rounded">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className="text-xs text-gray-300 font-bold">PARTNERS:</span>
-                                        {(teamUp.partnerIcons || []).map((icon, iconIdx) => (
-                                            <div key={iconIdx} className="relative group">
-                                                <div className="w-8 h-8 rounded overflow-hidden border border-marvel-border">
-                                                    <img src={icon} alt="" className="w-full h-full object-cover" />
-                                                </div>
-                                                <button 
-                                                    onClick={() => removePartnerIcon(teamUp.id, iconIdx)}
-                                                    className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                                >
-                                                    ×
-                                                </button>
-                                            </div>
-                                        ))}
-                                        <label className="w-8 h-8 border border-dashed border-gray-600 rounded cursor-pointer flex items-center justify-center hover:border-marvel-yellow transition-colors" title="Upload custom">
-                                            <Upload className="w-3 h-3 text-gray-500" />
-                                            <input 
-                                                type="file" 
-                                                accept="image/*" 
-                                                className="hidden"
-                                                onChange={(e) => {
-                                                    const file = e.target.files?.[0];
-                                                    if (file) {
-                                                        const reader = new FileReader();
-                                                        reader.onload = (event) => {
-                                                            addPartnerIcon(teamUp.id, event.target?.result as string);
-                                                        };
-                                                        reader.readAsDataURL(file);
-                                                    }
-                                                    e.target.value = '';
-                                                }}
-                                            />
-                                        </label>
-                                    </div>
-                                    <p className="text-[10px] text-gray-500 mb-1">Click to add partner:</p>
-                                    <div className="grid grid-cols-8 gap-1 max-h-20 overflow-y-auto">
-                                        {HERO_ICONS.map((hero) => (
-                                            <button
-                                                key={hero.path}
-                                                onClick={() => addPartnerIcon(teamUp.id, hero.path)}
-                                                className={`w-6 h-6 rounded overflow-hidden border transition-all hover:border-green-500 ${
-                                                    (teamUp.partnerIcons || []).includes(hero.path) ? 'border-green-500 ring-1 ring-green-500' : 'border-transparent'
-                                                }`}
-                                                title={`Add ${hero.name}`}
-                                            >
-                                                <img src={hero.path} alt={hero.name} className="w-full h-full object-cover" />
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </details>
+                        <TeamUpHeroesEditor
+                            teamUp={teamUp}
+                            heroImage={heroData.portraitImage}
+                            heroCrop={heroData.portraitSettings?.crop}
+                            onUpdate={(updates) => patchTeamUp(teamUp.id, updates)}
+                        />
                     </div>
                 ))}
             </CollapsibleSection>
@@ -3007,6 +2728,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                             ))}
                                         </select>
                                     </div>
+                                    <IconSizeControls icon={page.ultimate.icon} scale={page.ultimate.iconScale} breakout={page.ultimate.iconBreakout} onChange={(field, value) => updatePageUltimate(page.id, field, value)} />
                                     <IconPositionControls icon={page.ultimate.icon} offset={page.ultimate.iconOffset} onChange={(iconOffset) => updatePageUltimate(page.id, 'iconOffset', iconOffset)} />
                                     <ColoredTextarea
                                         value={page.ultimate.description}
@@ -3043,7 +2765,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                         </div>
                                         <input type="text" value={ability.name} onChange={(e) => updatePageAbility(page.id, ability.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white mb-1" />
                                         <div className="flex gap-2 mb-1">
-                                            <input type="text" value={ability.hotkey} onChange={(e) => updatePageAbility(page.id, ability.id, 'hotkey', e.target.value)} placeholder="Hotkey" className="w-20 bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white" />
+                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={ability.hotkey} hotkeyConsole={ability.hotkeyConsole} onChange={(field, value) => updatePageAbility(page.id, ability.id, field, value)} />
                                             <label className="flex items-center gap-1 cursor-pointer">
                                                 <input
                                                     type="checkbox"
@@ -3054,6 +2776,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                 <span className="text-[10px] text-gray-400">Passive</span>
                                             </label>
                                         </div>
+                                        <IconSizeControls icon={ability.icon} scale={ability.iconScale} breakout={ability.iconBreakout} onChange={(field, value) => updatePageAbility(page.id, ability.id, field, value)} />
                                         <IconPositionControls icon={ability.icon} offset={ability.iconOffset} onChange={(iconOffset) => updatePageAbility(page.id, ability.id, 'iconOffset', iconOffset)} />
                                         <ColoredTextarea value={ability.description} onChange={(val) => updatePageAbility(page.id, ability.id, 'description', val)} placeholder="Description" rows={2} />
                                     </div>
@@ -3145,13 +2868,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                             className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
                                                         />
                                                         <div className="flex gap-2">
-                                                            <input
-                                                                type="text"
-                                                                value={(block as AbilityBlock).ability.hotkey}
-                                                                onChange={(e) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, hotkey: e.target.value } })}
-                                                                placeholder="Hotkey"
-                                                                className="w-20 bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                            />
+                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as AbilityBlock).ability.hotkey} hotkeyConsole={(block as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
                                                             <label className="flex items-center gap-1 cursor-pointer">
                                                                 <input
                                                                     type="checkbox"
@@ -3173,6 +2890,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <IconSizeControls icon={(block as AbilityBlock).ability.icon} scale={(block as AbilityBlock).ability.iconScale} breakout={(block as AbilityBlock).ability.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
                                                 <IconPositionControls icon={(block as AbilityBlock).ability.icon} offset={(block as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AbilityBlock).ability.description} 
@@ -3199,15 +2917,10 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                             placeholder="Attack Name"
                                                             className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
                                                         />
-                                                        <input
-                                                            type="text"
-                                                            value={(block as AttackBlock).attack.hotkey}
-                                                            onChange={(e) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, hotkey: e.target.value } })}
-                                                            placeholder="Hotkey"
-                                                            className="w-20 bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                        />
+                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as AttackBlock).attack.hotkey} hotkeyConsole={(block as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
                                                     </div>
                                                 </div>
+                                                <IconSizeControls icon={(block as AttackBlock).attack.icon} scale={(block as AttackBlock).attack.iconScale} breakout={(block as AttackBlock).attack.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} />
                                                 <IconPositionControls icon={(block as AttackBlock).attack.icon} offset={(block as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AttackBlock).attack.description} 
@@ -3235,13 +2948,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                             className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
                                                         />
                                                         <div className="flex gap-2">
-                                                            <input
-                                                                type="text"
-                                                                value={(block as TeamUpBlock).teamUp.hotkey}
-                                                                onChange={(e) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, hotkey: e.target.value } })}
-                                                                placeholder="Hotkey"
-                                                                className="w-20 bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                            />
+                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as TeamUpBlock).teamUp.hotkey} hotkeyConsole={(block as TeamUpBlock).teamUp.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
                                                             <label className="flex items-center gap-1 cursor-pointer">
                                                                 <input
                                                                     type="checkbox"
@@ -3251,15 +2958,31 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                 />
                                                                 <span className="text-[10px] text-gray-400">Passive</span>
                                                             </label>
+                                                            <label className="flex items-center gap-1 cursor-pointer">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={(block as TeamUpBlock).teamUp.isAnchor !== false}
+                                                                    onChange={(e) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, isAnchor: e.target.checked } })}
+                                                                    className="w-3 h-3"
+                                                                />
+                                                                <span className="text-[10px] text-gray-400">Hero is Anchor</span>
+                                                            </label>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <IconSizeControls icon={(block as TeamUpBlock).teamUp.icon} scale={(block as TeamUpBlock).teamUp.iconScale} breakout={(block as TeamUpBlock).teamUp.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
                                                 <IconPositionControls icon={(block as TeamUpBlock).teamUp.icon} offset={(block as TeamUpBlock).teamUp.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as TeamUpBlock).teamUp.description} 
                                                     onChange={(val) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, description: val } })} 
                                                     placeholder="Description" 
                                                     rows={2} 
+                                                />
+                                                <TeamUpHeroesEditor
+                                                    teamUp={(block as TeamUpBlock).teamUp}
+                                                    heroImage={page.portraitImage || heroData.portraitImage}
+                                                    heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                                                    onUpdate={(updates) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, ...updates } })}
                                                 />
                                             </div>
                                         )}
@@ -3398,6 +3121,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                             </label>
                                                                         </div>
                                                                         <IconPositionControls icon={(colBlock as AbilityBlock).ability.icon} offset={(colBlock as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconOffset } })} />
+                                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AbilityBlock).ability.hotkey} hotkeyConsole={(colBlock as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
                                                                         <textarea
                                                                             value={(colBlock as AbilityBlock).ability.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, description: e.target.value } })}
@@ -3446,6 +3170,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                             </label>
                                                                         </div>
                                                                         <IconPositionControls icon={(colBlock as AttackBlock).attack.icon} offset={(colBlock as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconOffset } })} />
+                                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AttackBlock).attack.hotkey} hotkeyConsole={(colBlock as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
                                                                         <textarea
                                                                             value={(colBlock as AttackBlock).attack.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, description: e.target.value } })}
@@ -3490,32 +3215,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     onCancel={() => setShowCropEditor(false)}
                 />
             )}
-
-            {/* Character Image Crop Editor Modal (for team-ups) */}
-            {characterCropEditorId && (() => {
-                const teamUp = getTeamUpForCrop();
-                if (!teamUp) return null;
-                
-                // Determine which image and initial crop to use
-                const imageUrl = teamUp.characterImageUseCustom && teamUp.characterImage
-                    ? teamUp.characterImage
-                    : heroData.portraitImage;
-                    
-                const initialCrop = teamUp.characterImageUseCustom && teamUp.characterImage
-                    ? (teamUp.characterImageCrop || getDefaultCropBounds())
-                    : (teamUp.characterImageCrop || heroData.portraitSettings?.crop || getDefaultCropBounds());
-                
-                if (!imageUrl) return null;
-                
-                return (
-                    <ImageCropEditor
-                        imageUrl={imageUrl}
-                        initialCrop={initialCrop}
-                        onApply={(crop) => updateCharacterImageCrop(teamUp.id, crop)}
-                        onCancel={() => setCharacterCropEditorId(null)}
-                    />
-                );
-            })()}
 
             {/* Logo Crop Editor Modal */}
             {showLogoCropEditor && heroData.heroLogo && (
@@ -3601,46 +3300,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded text-sm font-semibold transition-colors"
                             >
                                 Load Template
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* No Preview Warning Modal */}
-            {showNoPreviewWarning && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-                    <div className="bg-marvel-metal border border-marvel-border rounded-lg p-6 max-w-md w-full mx-4 shadow-2xl">
-                        <div className="flex items-start gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                                <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-white mb-1">Preview Hidden</h3>
-                                <p className="text-sm text-gray-300">
-                                    The template will be saved without a thumbnail preview image.
-                                </p>
-                            </div>
-                        </div>
-                        
-                        <p className="text-sm text-gray-400 mb-6">
-                            Show the preview panel first to include a thumbnail, or continue without one.
-                        </p>
-                        
-                        <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={() => setShowNoPreviewWarning(false)}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={() => executeDownload(false)}
-                                className="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 rounded text-sm font-semibold transition-colors"
-                            >
-                                Continue Without Thumbnail
                             </button>
                         </div>
                     </div>

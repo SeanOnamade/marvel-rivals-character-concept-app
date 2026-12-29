@@ -458,40 +458,11 @@ export const downloadTemplate = async (
 };
 
 /**
- * Parse and validate an imported template file
+ * Fill in missing or corrupted hero fields in place, so older or partial data can't crash the app
  */
-export const parseTemplateFile = (fileContent: string): HeroTemplate => {
-    let parsed: unknown;
-    
-    try {
-        parsed = JSON.parse(fileContent);
-    } catch {
-        throw new Error('Invalid JSON file. Please select a valid template file.');
-    }
-    
-    // Basic validation
-    if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Invalid template format.');
-    }
-    
-    const template = parsed as Record<string, unknown>;
-    
-    // Check for required fields
-    if (!template.heroData || typeof template.heroData !== 'object') {
-        throw new Error('Template is missing hero data.');
-    }
-    
-    // Check hero data has required fields
-    const heroData = template.heroData as Record<string, unknown>;
-    if (typeof heroData.name !== 'string') {
-        throw new Error('Template hero data is missing a name.');
-    }
-    
-    // Ensure version exists (default to 1 for older templates)
-    if (typeof template.version !== 'number') {
-        template.version = 1;
-    }
-    
+export const normalizeHeroData = (data: object): HeroData => {
+    const heroData = data as Record<string, unknown>;
+
     // Apply defensive defaults for arrays that might be missing or corrupted
     // This ensures the app doesn't crash if someone loads a partial/hand-edited template
     if (!Array.isArray(heroData.attacks)) {
@@ -539,6 +510,46 @@ export const parseTemplateFile = (fileContent: string): HeroTemplate => {
     if (!heroData.heroInfoSettings || typeof heroData.heroInfoSettings !== 'object') {
         heroData.heroInfoSettings = getDefaultHeroInfoSettings();
     }
+
+    return heroData as unknown as HeroData;
+};
+
+/**
+ * Parse and validate an imported template file
+ */
+export const parseTemplateFile = (fileContent: string): HeroTemplate => {
+    let parsed: unknown;
+    
+    try {
+        parsed = JSON.parse(fileContent);
+    } catch {
+        throw new Error('Invalid JSON file. Please select a valid template file.');
+    }
+    
+    // Basic validation
+    if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Invalid template format.');
+    }
+    
+    const template = parsed as Record<string, unknown>;
+    
+    // Check for required fields
+    if (!template.heroData || typeof template.heroData !== 'object') {
+        throw new Error('Template is missing hero data.');
+    }
+    
+    // Check hero data has required fields
+    const heroData = template.heroData as Record<string, unknown>;
+    if (typeof heroData.name !== 'string') {
+        throw new Error('Template hero data is missing a name.');
+    }
+    
+    // Ensure version exists (default to 1 for older templates)
+    if (typeof template.version !== 'number') {
+        template.version = 1;
+    }
+    
+    normalizeHeroData(heroData);
     
     // Future: Add migration logic for older versions here
     // if (template.version < TEMPLATE_VERSION) {

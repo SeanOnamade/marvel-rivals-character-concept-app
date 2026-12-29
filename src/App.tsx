@@ -2,19 +2,23 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { ExternalLink, Loader2, Undo2, Redo2, Eye, ChevronUp, ZoomIn, ZoomOut, Columns } from 'lucide-react';
 import { getDefaultHeroData, getDefaultDisplaySettings, HeroData, DisplaySettings } from './types';
+import { loadSession, saveSession, SessionState } from './session';
 import { openInNewTab, preloadPresetImages } from './utils';
 import { useHistory } from './hooks/useHistory';
 import FormEditor from './components/FormEditor';
 import AbilityPageRenderer from './components/AbilityPageRenderer';
 import ExportButton from './components/ExportButton';
+import SaveTemplateButton from './components/SaveTemplateButton';
 
-// Combined state for undo/redo to track both heroData and displaySettings together
-interface AppState {
-    heroData: HeroData;
-    displaySettings: DisplaySettings;
+const AUTOSAVE_DELAY_MS = 500;
+
+interface EditorProps {
+    initialState: SessionState;
+    wasRestored: boolean;
 }
 
-function App() {
+// Undo/redo tracks heroData and displaySettings together
+function Editor({ initialState, wasRestored }: EditorProps) {
     const { 
         state: appState, 
         setState: setAppState, 
@@ -22,10 +26,39 @@ function App() {
         redo, 
         canUndo, 
         canRedo 
-    } = useHistory<AppState>({
-        heroData: getDefaultHeroData(),
-        displaySettings: getDefaultDisplaySettings(),
-    });
+    } = useHistory<SessionState>(initialState);
+
+    // Autosave shortly after each change, or right away if the tab is being hidden or closed
+    const lastSavedRef = useRef(appState);
+    const [saveFailed, setSaveFailed] = useState(false);
+    useEffect(() => {
+        const save = () => {
+            if (lastSavedRef.current === appState) return;
+            lastSavedRef.current = appState;
+            saveSession(appState).then(
+                () => setSaveFailed(false),
+                (error) => {
+                    console.error('Autosave failed:', error);
+                    setSaveFailed(true);
+                }
+            );
+        };
+        const saveIfHidden = () => {
+            if (document.visibilityState === 'hidden') save();
+        };
+        const timer = setTimeout(save, AUTOSAVE_DELAY_MS);
+        document.addEventListener('visibilitychange', saveIfHidden);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', saveIfHidden);
+        };
+    }, [appState]);
+
+    const [showRestored, setShowRestored] = useState(wasRestored);
+    useEffect(() => {
+        const timer = setTimeout(() => setShowRestored(false), 4000);
+        return () => clearTimeout(timer);
+    }, []);
     
     // Destructure for easier access
     const { heroData, displaySettings } = appState;
@@ -214,6 +247,16 @@ function App() {
 
     return (
         <div className="min-h-screen bg-marvel-dark">
+            {(saveFailed || showRestored) && (
+                <div
+                    role="status"
+                    className={`fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border bg-marvel-metal text-sm shadow-2xl pointer-events-none ${
+                        saveFailed ? 'border-red-500 text-red-400' : 'border-marvel-yellow/50 text-marvel-yellow'
+                    }`}
+                >
+                    {saveFailed ? 'Autosave failed. Use Save Template to keep your work.' : 'Restored your last session'}
+                </div>
+            )}
             {/* Header */}
             <header className="bg-marvel-metal border-b-2 border-marvel-yellow/30 py-3 px-4 md:py-4 md:px-6">
                 <div className="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -291,6 +334,16 @@ function App() {
                             )}
                         </button>
                         
+                        <SaveTemplateButton
+                            heroData={heroData}
+                            displaySettings={displaySettings}
+                            rendererRef={rendererRef}
+                            className="px-3 py-2 md:px-4 md:py-3 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-marvel-yellow font-bold uppercase tracking-wider text-sm md:text-base hover:bg-marvel-yellow/10"
+                        >
+                            <span className="xl:hidden">Save</span>
+                            <span className="hidden xl:inline">Save Template</span>
+                        </SaveTemplateButton>
+
                         {/* Export Button */}
                         <ExportButton
                             targetRef={rendererRef}
@@ -476,6 +529,27 @@ function App() {
             <Analytics />
         </div>
     );
+}
+
+function App() {
+    const [session, setSession] = useState<EditorProps | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        loadSession().then((saved) => {
+            if (cancelled) return;
+            setSession({
+                initialState: saved ?? { heroData: getDefaultHeroData(), displaySettings: getDefaultDisplaySettings() },
+                wasRestored: saved !== null,
+            });
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    if (!session) return <div className="min-h-screen bg-marvel-dark" />;
+    return <Editor {...session} />;
 }
 
 export default App;

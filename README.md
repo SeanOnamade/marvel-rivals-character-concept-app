@@ -39,7 +39,7 @@ In-app views: **editor** on the left, **live preview** on the right (same frame 
 
 ![Blank template with quick-start presets](public/post-screenshots/blank-template-quick-start.png)
 
-_Pick **New Blank Template** or load a built-in preset; adjust **Preview Zoom** and use **Download Template** / **Load Template** for JSON._
+_Pick **New Blank Template** or load a built-in preset; adjust **Preview Zoom** and use **Save Template** / **Load Template** for JSON._
 
 </div>
 
@@ -109,6 +109,7 @@ Remove backgrounds from uploaded hero portraits and logos with one click using b
 - Export templates as JSON files to share with others
 - Import templates from files
 - Undo/redo support for all changes
+- Autosaves in your browser and restores your last session when you come back
 
 ### Mobile Responsive
 Full mobile support with a tabbed interface, touch-friendly controls, and native sharing via the Web Share API.
