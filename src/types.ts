@@ -12,6 +12,12 @@ export interface HeroTemplate {
     thumbnail?: string;        // Optional base64 preview image
 }
 
+// Icon image position in pixels, relative to the center of its frame
+export interface IconOffset {
+    x: number; // Negative = left, positive = right
+    y: number; // Negative = up, positive = down
+}
+
 export interface Ability {
     id: string;
     name: string;
@@ -21,6 +27,7 @@ export interface Ability {
     icon?: string;
     iconScale?: number; // Icon scale (0.5 to 2, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
+    iconOffset?: IconOffset; // Moves the icon image inside its frame
     isPassive?: boolean; // Passives appear at bottom of abilities column
     isUltimate?: boolean; // Style as ultimate ability (yellow glow) within blocks
 }
@@ -34,6 +41,7 @@ export interface Attack {
     icon?: string;
     iconScale?: number; // Icon scale (0.5 to 2, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
+    iconOffset?: IconOffset; // Moves the icon image inside its frame
 }
 
 export interface TeamUpAbility {
@@ -45,6 +53,7 @@ export interface TeamUpAbility {
     icon?: string;
     iconScale?: number; // Icon scale (0.5 to 2, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
+    iconOffset?: IconOffset; // Moves the icon image inside its frame
     iconCrop?: CropBounds; // Crop for the team-up icon
     isPassive?: boolean; // Team-ups can be passive too
     isAnchor?: boolean; // true = hero is anchor, false = hero is secondary (default: true)
@@ -122,6 +131,7 @@ export interface ColumnData {
     icon?: string;
     iconScale?: number;
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
+    iconOffset?: IconOffset; // Moves the icon image inside its frame
     blocks: PageBlock[];
 }
 
@@ -674,7 +684,7 @@ export const getSpotPreset = (): HeroData => ({
             hotkey: 'LMB',
             hotkeyConsole: 'R2',
             icon: '/downloads/4ae8899d-86f5-4e86-a8fa-337f78e61564.png',
-            iconScale: 0.7,
+            iconScale: 0.9,
         },
     ],
     teamUpAbilities: [

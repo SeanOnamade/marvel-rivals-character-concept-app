@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
+import CropClipboardButtons from './CropClipboardButtons';
 
 interface CropBounds {
     top: number;    // 0-100 percentage from top
@@ -270,11 +271,14 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                 </div>
 
                 {/* Crop values display */}
-                <div className="flex gap-4 mt-4 text-sm text-gray-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-sm text-gray-400">
                     <span>Top: {crop.top.toFixed(0)}%</span>
                     <span>Left: {crop.left.toFixed(0)}%</span>
                     <span>Right: {crop.right.toFixed(0)}%</span>
                     <span>Bottom: {crop.bottom.toFixed(0)}%</span>
+                    <div className="flex gap-2">
+                        <CropClipboardButtons crop={crop} onPaste={setCrop} />
+                    </div>
                 </div>
 
                 {/* Action buttons */}

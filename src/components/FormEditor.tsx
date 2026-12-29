@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, HERO_ICONS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, HERO_ICONS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
 import { downloadTemplate, loadTemplateFromFile } from '../utils';
 import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, Download, FolderOpen, Wand2, Loader2, Palette, Swords, FileText, Image } from 'lucide-react';
 import { removeBackground } from '@imgly/background-removal';
 import ImageCropEditor from './ImageCropEditor';
+import CropClipboardButtons from './CropClipboardButtons';
 import CollapsibleSection from './CollapsibleSection';
+import AbilityIconGallery from './AbilityIconGallery';
+import IconPositionControls from './IconPositionControls';
 
 interface FormEditorProps {
     heroData: HeroData;
@@ -24,28 +27,34 @@ interface IconUploadProps {
 }
 
 const IconUpload: React.FC<IconUploadProps> = ({ icon, onUpload, size = 'md' }) => {
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                onUpload(event.target?.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
+    const [galleryOpen, setGalleryOpen] = useState(false);
     const sizeClasses = size === 'sm' ? 'w-10 h-10' : 'w-12 h-12';
 
     return (
-        <label className={`${sizeClasses} border border-marvel-border bg-marvel-dark rounded cursor-pointer flex items-center justify-center overflow-hidden hover:border-marvel-yellow transition-colors`}>
-            {icon ? (
-                <img src={icon} alt="Icon" className="w-full h-full object-cover" />
-            ) : (
-                <Upload className="w-4 h-4 text-gray-500" />
+        <>
+            <button
+                type="button"
+                onClick={() => setGalleryOpen(true)}
+                title="Choose ability icon"
+                className={`${sizeClasses} border border-marvel-border bg-marvel-dark rounded cursor-pointer flex items-center justify-center overflow-hidden hover:border-marvel-yellow transition-colors`}
+            >
+                {icon ? (
+                    <img src={icon} alt="Icon" className="w-full h-full object-cover" />
+                ) : (
+                    <Upload className="w-4 h-4 text-gray-500" />
+                )}
+            </button>
+            {galleryOpen && (
+                <AbilityIconGallery
+                    currentIcon={icon}
+                    onSelect={(url) => {
+                        onUpload(url);
+                        setGalleryOpen(false);
+                    }}
+                    onClose={() => setGalleryOpen(false)}
+                />
             )}
-            <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-        </label>
+        </>
     );
 };
 
@@ -556,7 +565,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Attack handlers
-    const updateAttack = (id: string, field: keyof Attack, value: string | number | boolean) => {
+    const updateAttack = (id: string, field: keyof Attack, value: string | number | boolean | IconOffset) => {
         const newAttacks = heroData.attacks.map(attack =>
             attack.id === id ? { ...attack, [field]: value } : attack
         );
@@ -574,7 +583,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Team-up handlers
-    const updateTeamUp = (id: string, field: keyof TeamUpAbility, value: string | number | boolean | undefined) => {
+    const updateTeamUp = (id: string, field: keyof TeamUpAbility, value: string | number | boolean | IconOffset | undefined) => {
         const newTeamUps = heroData.teamUpAbilities.map(tu =>
             tu.id === id ? { ...tu, [field]: value } : tu
         );
@@ -662,7 +671,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Ability handlers
-    const updateAbility = (id: string, field: keyof Ability, value: string | number | boolean) => {
+    const updateAbility = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
         const newAbilities = heroData.abilities.map(ability =>
             ability.id === id ? { ...ability, [field]: value } : ability
         );
@@ -683,7 +692,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Passive handlers
-    const updatePassive = (id: string, field: keyof Ability, value: string | number | boolean) => {
+    const updatePassive = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
         const newPassives = heroData.passives.map(passive =>
             passive.id === id ? { ...passive, [field]: value } : passive
         );
@@ -699,7 +708,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Ultimate handlers
-    const updateUltimate = (field: keyof Ability, value: string | number | boolean) => {
+    const updateUltimate = (field: keyof Ability, value: string | number | boolean | IconOffset) => {
         onChange({ ...heroData, ultimate: { ...heroData.ultimate, [field]: value } });
     };
 
@@ -749,7 +758,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         onChange({ ...heroData, additionalPages: newPages });
     };
 
-    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | boolean) => {
+    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | boolean | IconOffset) => {
         const newPages = heroData.additionalPages?.map(page => {
             if (page.id === pageId) {
                 const newAbilities = page.abilities.map(a =>
@@ -807,7 +816,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     };
 
     // Update page ultimate ability
-    const updatePageUltimate = (pageId: string, field: string, value: string | boolean | number | undefined) => {
+    const updatePageUltimate = (pageId: string, field: string, value: string | boolean | number | IconOffset | undefined) => {
         const newPages = heroData.additionalPages?.map(page => {
             if (page.id !== pageId) return page;
             const currentUltimate = page.ultimate || {
@@ -2134,6 +2143,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 )}
                             </div>
                         </div>
+                        <IconPositionControls icon={attack.icon} offset={attack.iconOffset} onChange={(iconOffset) => updateAttack(attack.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={attack.name} onChange={(e) => updateAttack(attack.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
                             {displaySettings.controlScheme === 'PC' ? (
@@ -2216,6 +2226,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 </button>
                             </div>
                         </div>
+                        <IconPositionControls icon={teamUp.icon} offset={teamUp.iconOffset} onChange={(iconOffset) => updateTeamUp(teamUp.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={teamUp.name} onChange={(e) => updateTeamUp(teamUp.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
                             {!teamUp.isPassive && (
@@ -2370,7 +2381,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         ? 'Shows first (anchor)' 
                                                         : 'Shows after anchor'}
                                                 </p>
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     {/* Crop button */}
                                                     <button
                                                         onClick={() => setCharacterCropEditorId(teamUp.id)}
@@ -2380,6 +2391,13 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         <Crop className="w-3 h-3" />
                                                         Adjust Crop
                                                     </button>
+                                                    <CropClipboardButtons
+                                                        crop={(teamUp.characterImageUseCustom && teamUp.characterImage
+                                                            ? teamUp.characterImageCrop
+                                                            : (teamUp.characterImageCrop || heroData.portraitSettings?.crop)) || getDefaultCropBounds()}
+                                                        onPaste={(crop) => updateCharacterImageCrop(teamUp.id, crop)}
+                                                        disabled={!heroData.portraitImage && !teamUp.characterImage}
+                                                    />
                                                     
                                                     {/* Upload custom image button */}
                                                     <label className="flex items-center gap-1 px-2 py-1 text-xs bg-marvel-dark border border-marvel-border rounded hover:border-marvel-yellow cursor-pointer transition-colors">
@@ -2510,6 +2528,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                             )}
                         </div>
                     </div>
+                    <IconPositionControls icon={heroData.ultimate.icon} offset={heroData.ultimate.iconOffset} onChange={(iconOffset) => updateUltimate('iconOffset', iconOffset)} />
                     <div className="grid grid-cols-2 gap-2 mb-2">
                         <input type="text" value={heroData.ultimate.name} onChange={(e) => updateUltimate('name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
                         {displaySettings.controlScheme === 'PC' ? (
@@ -2590,6 +2609,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 )}
                             </div>
                         </div>
+                        <IconPositionControls icon={ability.icon} offset={ability.iconOffset} onChange={(iconOffset) => updateAbility(ability.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={ability.name} onChange={(e) => updateAbility(ability.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
                             {displaySettings.controlScheme === 'PC' ? (
@@ -2671,6 +2691,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 </button>
                             </div>
                         </div>
+                        <IconPositionControls icon={passive.icon} offset={passive.iconOffset} onChange={(iconOffset) => updatePassive(passive.id, 'iconOffset', iconOffset)} />
                         <input type="text" value={passive.name} onChange={(e) => updatePassive(passive.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white mb-2" />
                         <ColoredTextarea value={passive.description} onChange={(val) => updatePassive(passive.id, 'description', val)} placeholder="Description" rows={2} />
                     </div>
@@ -2986,6 +3007,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                             ))}
                                         </select>
                                     </div>
+                                    <IconPositionControls icon={page.ultimate.icon} offset={page.ultimate.iconOffset} onChange={(iconOffset) => updatePageUltimate(page.id, 'iconOffset', iconOffset)} />
                                     <ColoredTextarea
                                         value={page.ultimate.description}
                                         onChange={(val) => updatePageUltimate(page.id, 'description', val)}
@@ -3032,6 +3054,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                 <span className="text-[10px] text-gray-400">Passive</span>
                                             </label>
                                         </div>
+                                        <IconPositionControls icon={ability.icon} offset={ability.iconOffset} onChange={(iconOffset) => updatePageAbility(page.id, ability.id, 'iconOffset', iconOffset)} />
                                         <ColoredTextarea value={ability.description} onChange={(val) => updatePageAbility(page.id, ability.id, 'description', val)} placeholder="Description" rows={2} />
                                     </div>
                                 ))}
@@ -3150,6 +3173,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <IconPositionControls icon={(block as AbilityBlock).ability.icon} offset={(block as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AbilityBlock).ability.description} 
                                                     onChange={(val) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, description: val } })} 
@@ -3184,6 +3208,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         />
                                                     </div>
                                                 </div>
+                                                <IconPositionControls icon={(block as AttackBlock).attack.icon} offset={(block as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AttackBlock).attack.description} 
                                                     onChange={(val) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, description: val } })} 
@@ -3229,6 +3254,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <IconPositionControls icon={(block as TeamUpBlock).teamUp.icon} offset={(block as TeamUpBlock).teamUp.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as TeamUpBlock).teamUp.description} 
                                                     onChange={(val) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, description: val } })} 
@@ -3304,6 +3330,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                             </label>
                                                         </div>
                                                         
+                                                        <IconPositionControls icon={column.icon} offset={column.iconOffset} onChange={(iconOffset) => updateColumn(page.id, block.id, column.id, { iconOffset })} />
                                                         {/* Add block to column */}
                                                         <div className="flex flex-wrap gap-1 mb-2">
                                                             <button onClick={() => addBlockToColumn(page.id, block.id, column.id, 'ability')} className="px-1 py-0.5 text-[9px] bg-marvel-metal hover:bg-marvel-border rounded text-gray-400">+Ability</button>
@@ -3370,6 +3397,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                                 <span className="text-[8px] text-gray-500">Breakout</span>
                                                                             </label>
                                                                         </div>
+                                                                        <IconPositionControls icon={(colBlock as AbilityBlock).ability.icon} offset={(colBlock as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconOffset } })} />
                                                                         <textarea
                                                                             value={(colBlock as AbilityBlock).ability.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, description: e.target.value } })}
@@ -3417,6 +3445,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                                 <span className="text-[8px] text-gray-500">Breakout</span>
                                                                             </label>
                                                                         </div>
+                                                                        <IconPositionControls icon={(colBlock as AttackBlock).attack.icon} offset={(colBlock as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconOffset } })} />
                                                                         <textarea
                                                                             value={(colBlock as AttackBlock).attack.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, description: e.target.value } })}

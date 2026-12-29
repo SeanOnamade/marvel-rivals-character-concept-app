@@ -99,7 +99,7 @@ See your changes instantly as you edit. What you see is exactly what you'll expo
 Switch between keyboard/mouse hotkeys (SHIFT, E, F, Q) and controller buttons (L1, R1, Triangle, L3+R3) with one click.
 
 ### Full Image Control
-Upload hero portraits with precise positioning, scaling, cropping, and edge fade controls. Add hero logos that appear behind your character.
+Upload hero portraits with precise positioning, scaling, cropping, and edge fade controls. Copy and paste crop values between images. Add hero logos that appear behind your character.
 
 ### AI Background Removal
 Remove backgrounds from uploaded hero portraits and logos with one click using built-in AI-powered background removal. No external tools needed.
@@ -118,7 +118,7 @@ Full mobile support with a tabbed interface, touch-friendly controls, and native
 - Unlimited attacks, abilities, and passives
 - Team-up abilities with partner hero icons
 - Ultimate ability with glow effects
-- Custom ability icons with scaling
+- Custom ability icons with scaling and positioning, plus a searchable gallery of stored icons
 - Colored text highlights (green/blue/orange)
 - Additional pages (like Gambit's card forms)
 - Banner color and fold styling
@@ -174,7 +174,7 @@ npm run preview
 
 3. **Add Abilities**
    - Fill in attacks, abilities, passives, and ultimate
-   - Upload custom icons or leave them as placeholders
+   - Click an ability icon to open the gallery, or upload a custom image
    - Use color tags like `[green]text[/green]` for highlights
 
 4. **Configure Team-Ups**
@@ -212,7 +212,7 @@ marvel-rivals-template/
 │   ├── downloads/        # Sample templates (JSON + PNG)
 │   ├── fonts/            # Local fonts (e.g. Matthan Sans)
 │   ├── hero-icons/       # All hero avatar icons
-│   ├── icons/            # Ability icons by hero
+│   ├── icons/            # Ability icons by hero, plus gallery index.json
 │   ├── logos/            # Hero logo images
 │   ├── role-icons/       # Strategist/Duelist/Vanguard badges
 │   ├── post-screenshots/ # README / promo in-app screenshots
@@ -263,6 +263,25 @@ export const HERO_PRESETS: HeroPresetConfig[] = [
   },
 ];
 ```
+
+### Adding Ability Icons to the Gallery
+
+Store ability icons under `public/icons/`, grouped by hero folder:
+
+```
+public/icons/doctor-strange/eye-of-agamotto.png
+public/icons/gambit/kinetic-cards.png
+```
+
+Then rebuild the gallery index:
+
+```bash
+npm run icons:index
+```
+
+The editor reads `public/icons/index.json`, so new files show up in the ability icon gallery after that command.
+
+Hero ability icons were sourced from [PSYLOCKE.GG](https://psylocke.gg/assets?category=hero-ability-icons). The list is in `scripts/ability-icon-sources.json`, and `npm run icons:download` fetches any that are missing.
 
 ### Color Scheme
 

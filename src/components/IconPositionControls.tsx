@@ -1,0 +1,61 @@
+import React from 'react';
+import { IconOffset } from '../types';
+
+const MAX_OFFSET = 50;
+
+interface IconPositionControlsProps {
+    icon?: string;
+    offset?: IconOffset;
+    onChange: (offset: IconOffset) => void;
+}
+
+// Sliders that move an icon image inside its frame. Hidden until an icon is set.
+const IconPositionControls: React.FC<IconPositionControlsProps> = ({ icon, offset, onChange }) => {
+    if (!icon) return null;
+
+    const { x, y } = offset ?? { x: 0, y: 0 };
+
+    return (
+        <div className="flex items-center gap-2 mb-2 text-[10px] text-gray-500">
+            <label className="flex items-center gap-1 flex-1 min-w-0" title="Move icon left / right">
+                <span>X</span>
+                <input
+                    type="range"
+                    min={-MAX_OFFSET}
+                    max={MAX_OFFSET}
+                    step="1"
+                    value={x}
+                    onChange={(e) => onChange({ x: Number(e.target.value), y })}
+                    className="flex-1 min-w-0 h-4"
+                    aria-label="Icon horizontal position"
+                />
+                <span className="w-8 text-right">{x}px</span>
+            </label>
+            <label className="flex items-center gap-1 flex-1 min-w-0" title="Move icon up / down">
+                <span>Y</span>
+                <input
+                    type="range"
+                    min={-MAX_OFFSET}
+                    max={MAX_OFFSET}
+                    step="1"
+                    value={y}
+                    onChange={(e) => onChange({ x, y: Number(e.target.value) })}
+                    className="flex-1 min-w-0 h-4"
+                    aria-label="Icon vertical position"
+                />
+                <span className="w-8 text-right">{y}px</span>
+            </label>
+            <button
+                type="button"
+                onClick={() => onChange({ x: 0, y: 0 })}
+                disabled={x === 0 && y === 0}
+                className="text-marvel-yellow hover:text-marvel-accent disabled:opacity-30"
+                title="Center the icon"
+            >
+                Reset
+            </button>
+        </div>
+    );
+};
+
+export default IconPositionControls;

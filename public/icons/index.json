@@ -1,0 +1,1964 @@
+{
+  "generatedAt": "2026-12-28T01:52:16.884Z",
+  "count": 380,
+  "heroes": [
+    "Adam Warlock",
+    "Angela",
+    "Black Cat",
+    "Black Panther",
+    "Black Widow",
+    "Blade",
+    "Bruce Banner",
+    "Captain America",
+    "Cloak & Dagger",
+    "Cyclops",
+    "Daredevil",
+    "Devil Dinosaur",
+    "Doctor Strange",
+    "Dracula",
+    "Elsa Bloodstone",
+    "Emma Frost",
+    "Gambit",
+    "Gorr The God Butcher",
+    "Groot",
+    "Hawkeye",
+    "Hela",
+    "Human Torch",
+    "Invisible Woman",
+    "Iron Fist",
+    "Iron Man",
+    "Jeff The Land Shark",
+    "Jubilee",
+    "Loki",
+    "Luna Snow",
+    "Magik",
+    "Magneto",
+    "Mantis",
+    "Mister Fantastic",
+    "Moon Knight",
+    "Namor",
+    "Nightcrawler",
+    "Peni Parker",
+    "Phoenix",
+    "Psylocke",
+    "Rocket Raccoon",
+    "Rogue",
+    "Scarlet Witch",
+    "Spider-Man",
+    "Squirrel Girl",
+    "Star-Lord",
+    "Storm",
+    "Team-Up",
+    "The Hood",
+    "The Punisher",
+    "The Thing",
+    "Thor",
+    "Ultron",
+    "Venom",
+    "White Fox",
+    "Winter Soldier",
+    "Wolverine"
+  ],
+  "icons": [
+    {
+      "name": "Avatar Life Stream",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/avatar-life-stream.png"
+    },
+    {
+      "name": "Cosmic Cluster",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/cosmic-cluster.png"
+    },
+    {
+      "name": "Karmic Revival",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/karmic-revival.png"
+    },
+    {
+      "name": "Quantum Magic",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/quantum-magic.png"
+    },
+    {
+      "name": "Regenerative Cocoon",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/regenerative-cocoon.png"
+    },
+    {
+      "name": "Soaring Surge",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/soaring-surge.png"
+    },
+    {
+      "name": "Soul Bond",
+      "hero": "Adam Warlock",
+      "path": "/icons/adam-warlock/soul-bond.png"
+    },
+    {
+      "name": "Assassin's Charge",
+      "hero": "Angela",
+      "path": "/icons/angela/assassins-charge.png"
+    },
+    {
+      "name": "Axes Of Ichors",
+      "hero": "Angela",
+      "path": "/icons/angela/axes-of-ichors.png"
+    },
+    {
+      "name": "Divine Judgement",
+      "hero": "Angela",
+      "path": "/icons/angela/divine-judgement.png"
+    },
+    {
+      "name": "Heven's Retribution",
+      "hero": "Angela",
+      "path": "/icons/angela/hevens-retribution.png"
+    },
+    {
+      "name": "Seraphic Soar",
+      "hero": "Angela",
+      "path": "/icons/angela/seraphic-soar.png"
+    },
+    {
+      "name": "Shielded Stance",
+      "hero": "Angela",
+      "path": "/icons/angela/shielded-stance.png"
+    },
+    {
+      "name": "Spear Of Ichors",
+      "hero": "Angela",
+      "path": "/icons/angela/spear-of-ichors.png"
+    },
+    {
+      "name": "Wingblade Ascent",
+      "hero": "Angela",
+      "path": "/icons/angela/wingblade-ascent.png"
+    },
+    {
+      "name": "Calling Card",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/calling-card.png"
+    },
+    {
+      "name": "Cat's Cradle",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/cats-cradle.png"
+    },
+    {
+      "name": "Feline Fury",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/feline-fury.png"
+    },
+    {
+      "name": "Fortune's Favor",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/fortunes-favor.png"
+    },
+    {
+      "name": "Stealthy Catwalk",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/stealthy-catwalk.png"
+    },
+    {
+      "name": "Thieving Grace",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/thieving-grace.png"
+    },
+    {
+      "name": "Turn Of Fortune",
+      "hero": "Black Cat",
+      "path": "/icons/black-cat/turn-of-fortune.png"
+    },
+    {
+      "name": "Bast's Descent",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/basts-descent.png"
+    },
+    {
+      "name": "Panther's Cunning",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/panthers-cunning.png"
+    },
+    {
+      "name": "Spear Toss",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/spear-toss.png"
+    },
+    {
+      "name": "Spinning Kick",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/spinning-kick.png"
+    },
+    {
+      "name": "Spirit Rend",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/spirit-rend.png"
+    },
+    {
+      "name": "Subtle Step",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/subtle-step.png"
+    },
+    {
+      "name": "Vibranium Claws",
+      "hero": "Black Panther",
+      "path": "/icons/black-panther/vibranium-claws.png"
+    },
+    {
+      "name": "Assassin's Focus",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/assassins-focus.png"
+    },
+    {
+      "name": "Edge Dancer",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/edge-dancer.png"
+    },
+    {
+      "name": "Electric Batons",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/electric-batons.png"
+    },
+    {
+      "name": "Electro-Plasma Blast",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/electro-plasma-blast.png"
+    },
+    {
+      "name": "Fleet Foot",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/fleet-foot.png"
+    },
+    {
+      "name": "Red Room Rifle",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/red-room-rifle.png"
+    },
+    {
+      "name": "Widow's Bite Slam",
+      "hero": "Black Widow",
+      "path": "/icons/black-widow/widows-bite-slam.png"
+    },
+    {
+      "name": "Ancestral Sword",
+      "hero": "Blade",
+      "path": "/icons/blade/ancestral-sword.png"
+    },
+    {
+      "name": "Bloodline Awakening",
+      "hero": "Blade",
+      "path": "/icons/blade/bloodline-awakening.png"
+    },
+    {
+      "name": "Daywalker Dash",
+      "hero": "Blade",
+      "path": "/icons/blade/daywalker-dash.png"
+    },
+    {
+      "name": "Hunter's Shotgun",
+      "hero": "Blade",
+      "path": "/icons/blade/hunters-shotgun.png"
+    },
+    {
+      "name": "Scarlet Shroud",
+      "hero": "Blade",
+      "path": "/icons/blade/scarlet-shroud.png"
+    },
+    {
+      "name": "Thousand-Fold Slash",
+      "hero": "Blade",
+      "path": "/icons/blade/thousand-fold-slash.png"
+    },
+    {
+      "name": "Gamma Grenade",
+      "hero": "Bruce Banner",
+      "path": "/icons/bruce-banner/gamma-grenade.png"
+    },
+    {
+      "name": "Gamma Ray Gun",
+      "hero": "Bruce Banner",
+      "path": "/icons/bruce-banner/gamma-ray-gun.png"
+    },
+    {
+      "name": "Puny Banner",
+      "hero": "Bruce Banner",
+      "path": "/icons/bruce-banner/puny-banner.png"
+    },
+    {
+      "name": "Freedom Charge",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/freedom-charge.png"
+    },
+    {
+      "name": "Leading Dash",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/leading-dash.png"
+    },
+    {
+      "name": "Liberty Rush",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/liberty-rush.png"
+    },
+    {
+      "name": "Living Legend",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/living-legend.png"
+    },
+    {
+      "name": "Sentinel Strike",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/sentinel-strike.png"
+    },
+    {
+      "name": "Super-Soldier Slam",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/super-soldier-slam.png"
+    },
+    {
+      "name": "Vibranium Energy Saw",
+      "hero": "Captain America",
+      "path": "/icons/captain-america/vibranium-energy-saw.png"
+    },
+    {
+      "name": "Dagger Storm",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/dagger-storm.png"
+    },
+    {
+      "name": "Dark Teleportation",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/dark-teleportation.png"
+    },
+    {
+      "name": "Darkforce Cloak",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/darkforce-cloak.png"
+    },
+    {
+      "name": "Eternal Bond",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/eternal-bond.png"
+    },
+    {
+      "name": "Light Explosion",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/light-explosion.png"
+    },
+    {
+      "name": "Lightforce Dagger",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/lightforce-dagger.png"
+    },
+    {
+      "name": "Shadow's Embrace",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/shadows-embrace.png"
+    },
+    {
+      "name": "Terror Cape",
+      "hero": "Cloak & Dagger",
+      "path": "/icons/cloak-and-dagger/terror-cape.png"
+    },
+    {
+      "name": "Concussive Beam",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/concussive-beam.png"
+    },
+    {
+      "name": "Kinetic Hover",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/kinetic-hover.png"
+    },
+    {
+      "name": "Optic Ascent",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/optic-ascent.png"
+    },
+    {
+      "name": "Optic Blast",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/optic-blast.png"
+    },
+    {
+      "name": "Propulsion Burst",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/propulsion-burst.png"
+    },
+    {
+      "name": "Ricochet Force",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/ricochet-force.png"
+    },
+    {
+      "name": "Ruby Rage",
+      "hero": "Cyclops",
+      "path": "/icons/cyclops/ruby-rage.png"
+    },
+    {
+      "name": "Blind Ascent",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/blind-ascent.png"
+    },
+    {
+      "name": "Devil's Latch",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/devils-latch.png"
+    },
+    {
+      "name": "Infernal Fury",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/infernal-fury.png"
+    },
+    {
+      "name": "Justice Jab",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/justice-jab.png"
+    },
+    {
+      "name": "Let The Devil Out",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/let-the-devil-out.png"
+    },
+    {
+      "name": "Objection!",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/objection.png"
+    },
+    {
+      "name": "Radar Sense",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/radar-sense.png"
+    },
+    {
+      "name": "Righteous Cross",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/righteous-cross.png"
+    },
+    {
+      "name": "Sonic Pursuit",
+      "hero": "Daredevil",
+      "path": "/icons/daredevil/sonic-pursuit.png"
+    },
+    {
+      "name": "Apex Advantage",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/apex-advantage.png"
+    },
+    {
+      "name": "Buddy Barrier",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/buddy-barrier.png"
+    },
+    {
+      "name": "Devil-Beast Rampage",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/devil-beast-rampage.png"
+    },
+    {
+      "name": "Frenzied Feast",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/frenzied-feast.png"
+    },
+    {
+      "name": "Impact Beam",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/impact-beam.png"
+    },
+    {
+      "name": "Prehistoric Plating",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/prehistoric-plating.png"
+    },
+    {
+      "name": "Primal Bite",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/primal-bite.png"
+    },
+    {
+      "name": "Savage Predation",
+      "hero": "Devil Dinosaur",
+      "path": "/icons/devil-dinosaur/savage-predation.png"
+    },
+    {
+      "name": "Cloak Of Levitation",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/cloak-of-levitation.png"
+    },
+    {
+      "name": "Daggers Of Denak",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/daggers-of-denak.png"
+    },
+    {
+      "name": "Eye Of Agamotto",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/eye-of-agamotto.png"
+    },
+    {
+      "name": "Maelstrom Of Madness",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/maelstrom-of-madness.png"
+    },
+    {
+      "name": "Pentagram Of Farallah",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/pentagram-of-farallah.png"
+    },
+    {
+      "name": "Price Of Magic",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/price-of-magic.png"
+    },
+    {
+      "name": "Shield Of The Seraphim",
+      "hero": "Doctor Strange",
+      "path": "/icons/doctor-strange/shield-of-the-seraphim.png"
+    },
+    {
+      "name": "Alchemical Cleave",
+      "hero": "Dracula",
+      "path": "/icons/dracula/alchemical-cleave.png"
+    },
+    {
+      "name": "Blood Shield",
+      "hero": "Dracula",
+      "path": "/icons/dracula/blood-shield.png"
+    },
+    {
+      "name": "Crimson Surge",
+      "hero": "Dracula",
+      "path": "/icons/dracula/crimson-surge.png"
+    },
+    {
+      "name": "Eternal Night",
+      "hero": "Dracula",
+      "path": "/icons/dracula/eternal-night.png"
+    },
+    {
+      "name": "Phantom Cloud",
+      "hero": "Dracula",
+      "path": "/icons/dracula/phantom-cloud.png"
+    },
+    {
+      "name": "Scarlet Sacrament",
+      "hero": "Dracula",
+      "path": "/icons/dracula/scarlet-sacrament.png"
+    },
+    {
+      "name": "Vampiric Thirst",
+      "hero": "Dracula",
+      "path": "/icons/dracula/vampiric-thirst.png"
+    },
+    {
+      "name": "Apex Predator",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/apex-predator.png"
+    },
+    {
+      "name": "Double-Barrel Blaster",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/double-barrel-blaster.png"
+    },
+    {
+      "name": "Helix Advance",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/helix-advance.png"
+    },
+    {
+      "name": "Inherited Instinct",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/inherited-instinct.png"
+    },
+    {
+      "name": "Living Bullet",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/living-bullet.png"
+    },
+    {
+      "name": "Monster-Piercer",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/monster-piercer.png"
+    },
+    {
+      "name": "Ruthless Pursuit",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/ruthless-pursuit.png"
+    },
+    {
+      "name": "Smoky Snare",
+      "hero": "Elsa Bloodstone",
+      "path": "/icons/elsa-bloodstone/smoky-snare.png"
+    },
+    {
+      "name": "Diamond Form",
+      "hero": "Emma Frost",
+      "path": "/icons/emma-frost/diamond-form.png"
+    },
+    {
+      "name": "Mind's Aegis",
+      "hero": "Emma Frost",
+      "path": "/icons/emma-frost/minds-aegis.png"
+    },
+    {
+      "name": "Psionic Seduction",
+      "hero": "Emma Frost",
+      "path": "/icons/emma-frost/psionic-seduction.png"
+    },
+    {
+      "name": "Psychic Spear",
+      "hero": "Emma Frost",
+      "path": "/icons/emma-frost/psychic-spear.png"
+    },
+    {
+      "name": "Telepathic Pulse",
+      "hero": "Emma Frost",
+      "path": "/icons/emma-frost/telepathic-pulse.png"
+    },
+    {
+      "name": "Ace Of Aces",
+      "hero": "Gambit",
+      "path": "/icons/gambit/ace-of-aces.png"
+    },
+    {
+      "name": "Bayou Bash",
+      "hero": "Gambit",
+      "path": "/icons/gambit/bayou-bash.png"
+    },
+    {
+      "name": "Bidding Barrage",
+      "hero": "Gambit",
+      "path": "/icons/gambit/bidding-barrage.png"
+    },
+    {
+      "name": "Breaking Spades",
+      "hero": "Gambit",
+      "path": "/icons/gambit/breaking-spades.png"
+    },
+    {
+      "name": "Bridge Boost",
+      "hero": "Gambit",
+      "path": "/icons/gambit/bridge-boost.png"
+    },
+    {
+      "name": "Cajun Charge",
+      "hero": "Gambit",
+      "path": "/icons/gambit/cajun-charge.png"
+    },
+    {
+      "name": "Explosive Trick",
+      "hero": "Gambit",
+      "path": "/icons/gambit/explosive-trick.png"
+    },
+    {
+      "name": "Healing Hearts",
+      "hero": "Gambit",
+      "path": "/icons/gambit/healing-hearts.png"
+    },
+    {
+      "name": "Kinetic Cards",
+      "hero": "Gambit",
+      "path": "/icons/gambit/kinetic-cards.png"
+    },
+    {
+      "name": "Purifying Pickup",
+      "hero": "Gambit",
+      "path": "/icons/gambit/purifying-pickup.png"
+    },
+    {
+      "name": "Ragin' Royal Flush",
+      "hero": "Gambit",
+      "path": "/icons/gambit/ragin-royal-flush.png"
+    },
+    {
+      "name": "All-Black",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/all-black.png"
+    },
+    {
+      "name": "Black Berserker",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/black-berserker.png"
+    },
+    {
+      "name": "Living Abyss",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/living-abyss.png"
+    },
+    {
+      "name": "Necro-Power",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/necro-power.png"
+    },
+    {
+      "name": "Shadow Harvest",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/shadow-harvest.png"
+    },
+    {
+      "name": "Symbiote Swarm",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/symbiote-swarm.png"
+    },
+    {
+      "name": "Twilight Of The Gods",
+      "hero": "Gorr The God Butcher",
+      "path": "/icons/gorr-the-god-butcher/twilight-of-the-gods.png"
+    },
+    {
+      "name": "Flora Colossus",
+      "hero": "Groot",
+      "path": "/icons/groot/flora-colossus.png"
+    },
+    {
+      "name": "Furious Flora",
+      "hero": "Groot",
+      "path": "/icons/groot/furious-flora.png"
+    },
+    {
+      "name": "Ironwood Wall",
+      "hero": "Groot",
+      "path": "/icons/groot/ironwood-wall.png"
+    },
+    {
+      "name": "Spore Bomb",
+      "hero": "Groot",
+      "path": "/icons/groot/spore-bomb.png"
+    },
+    {
+      "name": "Strangling Prison",
+      "hero": "Groot",
+      "path": "/icons/groot/strangling-prison.png"
+    },
+    {
+      "name": "Thornlash Wall",
+      "hero": "Groot",
+      "path": "/icons/groot/thornlash-wall.png"
+    },
+    {
+      "name": "Vine Strike",
+      "hero": "Groot",
+      "path": "/icons/groot/vine-strike.png"
+    },
+    {
+      "name": "Archer's Focus",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/archers-focus.png"
+    },
+    {
+      "name": "Blast Arrow",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/blast-arrow.png"
+    },
+    {
+      "name": "Crescent Slash",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/crescent-slash.png"
+    },
+    {
+      "name": "Hunter's Sight",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/hunters-sight.png"
+    },
+    {
+      "name": "Hypersonic Arrow",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/hypersonic-arrow.png"
+    },
+    {
+      "name": "Piercing Arrow",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/piercing-arrow.png"
+    },
+    {
+      "name": "Ronin Slash",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/ronin-slash.png"
+    },
+    {
+      "name": "Skyward Leap",
+      "hero": "Hawkeye",
+      "path": "/icons/hawkeye/skyward-leap.png"
+    },
+    {
+      "name": "Astral Flock",
+      "hero": "Hela",
+      "path": "/icons/hela/astral-flock.png"
+    },
+    {
+      "name": "Goddess Of Death",
+      "hero": "Hela",
+      "path": "/icons/hela/goddess-of-death.png"
+    },
+    {
+      "name": "Hel's Descent",
+      "hero": "Hela",
+      "path": "/icons/hela/hels-descent.png"
+    },
+    {
+      "name": "Nastrond Crowstorm",
+      "hero": "Hela",
+      "path": "/icons/hela/nastrond-crowstorm.png"
+    },
+    {
+      "name": "Nightsword Thorn",
+      "hero": "Hela",
+      "path": "/icons/hela/nightsword-thorn.png"
+    },
+    {
+      "name": "Piercing Night",
+      "hero": "Hela",
+      "path": "/icons/hela/piercing-night.png"
+    },
+    {
+      "name": "Soul Drainer",
+      "hero": "Hela",
+      "path": "/icons/hela/soul-drainer.png"
+    },
+    {
+      "name": "Blazing Blast",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/blazing-blast.png"
+    },
+    {
+      "name": "Fire Cluster",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/fire-cluster.png"
+    },
+    {
+      "name": "Flaming Meteor",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/flaming-meteor.png"
+    },
+    {
+      "name": "Plasma Body",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/plasma-body.png"
+    },
+    {
+      "name": "Pyro-Prison",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/pyro-prison.png"
+    },
+    {
+      "name": "Supernova",
+      "hero": "Human Torch",
+      "path": "/icons/human-torch/supernova.png"
+    },
+    {
+      "name": "Agile Strike",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/agile-strike.png"
+    },
+    {
+      "name": "Covert Advance",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/covert-advance.png"
+    },
+    {
+      "name": "Force Physics",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/force-physics.png"
+    },
+    {
+      "name": "Guardian Shield",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/guardian-shield.png"
+    },
+    {
+      "name": "Invisible Boundary",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/invisible-boundary.png"
+    },
+    {
+      "name": "Orb Projection",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/orb-projection.png"
+    },
+    {
+      "name": "Psionic Vortex",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/psionic-vortex.png"
+    },
+    {
+      "name": "Veiled Step",
+      "hero": "Invisible Woman",
+      "path": "/icons/invisible-woman/veiled-step.png"
+    },
+    {
+      "name": "Chi Absorption",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/chi-absorption.png"
+    },
+    {
+      "name": "Crane Leap",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/crane-leap.png"
+    },
+    {
+      "name": "Dragon's Defense",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/dragons-defense.png"
+    },
+    {
+      "name": "Harmony Recovery",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/harmony-recovery.png"
+    },
+    {
+      "name": "Jeet Kune Do",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/jeet-kune-do.png"
+    },
+    {
+      "name": "K'un-Lun Kick",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/kun-lun-kick.png"
+    },
+    {
+      "name": "Living Chi",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/living-chi.png"
+    },
+    {
+      "name": "Wall Runner",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/wall-runner.png"
+    },
+    {
+      "name": "Yat Jee Chung Kuen",
+      "hero": "Iron Fist",
+      "path": "/icons/iron-fist/yat-jee-chung-kuen.png"
+    },
+    {
+      "name": "Armor Overdrive",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/armor-overdrive.png"
+    },
+    {
+      "name": "Hyper-Velocity",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/hyper-velocity.png"
+    },
+    {
+      "name": "Invincible Pulse Cannon",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/invincible-pulse-cannon.png"
+    },
+    {
+      "name": "Micro-Missile Barrage",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/micro-missile-barrage.png"
+    },
+    {
+      "name": "Repulsor Blast",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/repulsor-blast.png"
+    },
+    {
+      "name": "Unibeam",
+      "hero": "Iron Man",
+      "path": "/icons/iron-man/unibeam.png"
+    },
+    {
+      "name": "Aqua Burst",
+      "hero": "Jeff The Land Shark",
+      "path": "/icons/jeff-the-land-shark/aqua-burst.png"
+    },
+    {
+      "name": "Healing Bubble",
+      "hero": "Jeff The Land Shark",
+      "path": "/icons/jeff-the-land-shark/healing-bubble.png"
+    },
+    {
+      "name": "Hide And Seek",
+      "hero": "Jeff The Land Shark",
+      "path": "/icons/jeff-the-land-shark/hide-and-seek.png"
+    },
+    {
+      "name": "It's Jeff!",
+      "hero": "Jeff The Land Shark",
+      "path": "/icons/jeff-the-land-shark/its-jeff.png"
+    },
+    {
+      "name": "Joyful Splash",
+      "hero": "Jeff The Land Shark",
+      "path": "/icons/jeff-the-land-shark/joyful-splash.png"
+    },
+    {
+      "name": "Blooming Ball",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/blooming-ball.png"
+    },
+    {
+      "name": "Dazzling Detonation",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/dazzling-detonation.png"
+    },
+    {
+      "name": "Energy Plasmoids",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/energy-plasmoids.png"
+    },
+    {
+      "name": "Firework Finale",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/firework-finale.png"
+    },
+    {
+      "name": "Sparking Sprint",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/sparking-sprint.png"
+    },
+    {
+      "name": "Sparkle Mark",
+      "hero": "Jubilee",
+      "path": "/icons/jubilee/sparkle-mark.png"
+    },
+    {
+      "name": "Backstab",
+      "hero": "Loki",
+      "path": "/icons/loki/backstab.png"
+    },
+    {
+      "name": "Deception",
+      "hero": "Loki",
+      "path": "/icons/loki/deception.png"
+    },
+    {
+      "name": "Devious Exchange",
+      "hero": "Loki",
+      "path": "/icons/loki/devious-exchange.png"
+    },
+    {
+      "name": "Doppelganger",
+      "hero": "Loki",
+      "path": "/icons/loki/doppelganger.png"
+    },
+    {
+      "name": "God Of Mischief",
+      "hero": "Loki",
+      "path": "/icons/loki/god-of-mischief.png"
+    },
+    {
+      "name": "Mystical Missile",
+      "hero": "Loki",
+      "path": "/icons/loki/mystical-missile.png"
+    },
+    {
+      "name": "Regeneration Domain",
+      "hero": "Loki",
+      "path": "/icons/loki/regeneration-domain.png"
+    },
+    {
+      "name": "Absolute Zero",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/absolute-zero.png"
+    },
+    {
+      "name": "Cryo Heart",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/cryo-heart.png"
+    },
+    {
+      "name": "Fate Of Both Worlds",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/fate-of-both-worlds.png"
+    },
+    {
+      "name": "Ice Arts",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/ice-arts.png"
+    },
+    {
+      "name": "Light & Dark Ice",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/light-and-dark-ice.png"
+    },
+    {
+      "name": "Number One Idol",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/number-one-idol.png"
+    },
+    {
+      "name": "Share The Stage",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/share-the-stage.png"
+    },
+    {
+      "name": "Smooth Skate",
+      "hero": "Luna Snow",
+      "path": "/icons/luna-snow/smooth-skate.png"
+    },
+    {
+      "name": "Darkchild",
+      "hero": "Magik",
+      "path": "/icons/magik/darkchild.png"
+    },
+    {
+      "name": "Demon's Rage",
+      "hero": "Magik",
+      "path": "/icons/magik/demons-rage.png"
+    },
+    {
+      "name": "Eldritch Whirl",
+      "hero": "Magik",
+      "path": "/icons/magik/eldritch-whirl.png"
+    },
+    {
+      "name": "Limbo's Might",
+      "hero": "Magik",
+      "path": "/icons/magik/limbos-might.png"
+    },
+    {
+      "name": "Magik Slash",
+      "hero": "Magik",
+      "path": "/icons/magik/magik-slash.png"
+    },
+    {
+      "name": "Soulsword",
+      "hero": "Magik",
+      "path": "/icons/magik/soulsword.png"
+    },
+    {
+      "name": "Stepping Discs",
+      "hero": "Magik",
+      "path": "/icons/magik/stepping-discs.png"
+    },
+    {
+      "name": "Umbral Incursion",
+      "hero": "Magik",
+      "path": "/icons/magik/umbral-incursion.png"
+    },
+    {
+      "name": "Iron Bulwark",
+      "hero": "Magneto",
+      "path": "/icons/magneto/iron-bulwark.png"
+    },
+    {
+      "name": "Iron Volley",
+      "hero": "Magneto",
+      "path": "/icons/magneto/iron-volley.png"
+    },
+    {
+      "name": "Mag-Cannon",
+      "hero": "Magneto",
+      "path": "/icons/magneto/mag-cannon.png"
+    },
+    {
+      "name": "Magnetic Descent",
+      "hero": "Magneto",
+      "path": "/icons/magneto/magnetic-descent.png"
+    },
+    {
+      "name": "Metal Bulwark",
+      "hero": "Magneto",
+      "path": "/icons/magneto/metal-bulwark.png"
+    },
+    {
+      "name": "Metallic Curtain",
+      "hero": "Magneto",
+      "path": "/icons/magneto/metallic-curtain.png"
+    },
+    {
+      "name": "Meteor M",
+      "hero": "Magneto",
+      "path": "/icons/magneto/meteor-m.png"
+    },
+    {
+      "name": "Allied Inspiration",
+      "hero": "Mantis",
+      "path": "/icons/mantis/allied-inspiration.png"
+    },
+    {
+      "name": "Healing Flower",
+      "hero": "Mantis",
+      "path": "/icons/mantis/healing-flower.png"
+    },
+    {
+      "name": "Life Energy Blast",
+      "hero": "Mantis",
+      "path": "/icons/mantis/life-energy-blast.png"
+    },
+    {
+      "name": "Natural Anger",
+      "hero": "Mantis",
+      "path": "/icons/mantis/natural-anger.png"
+    },
+    {
+      "name": "Nature's Favor",
+      "hero": "Mantis",
+      "path": "/icons/mantis/natures-favor.png"
+    },
+    {
+      "name": "Soul Resurgence",
+      "hero": "Mantis",
+      "path": "/icons/mantis/soul-resurgence.png"
+    },
+    {
+      "name": "Spore Slumber",
+      "hero": "Mantis",
+      "path": "/icons/mantis/spore-slumber.png"
+    },
+    {
+      "name": "Brainiac Bounce",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/brainiac-bounce.png"
+    },
+    {
+      "name": "Distended Grip",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/distended-grip.png"
+    },
+    {
+      "name": "Elastic Strength",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/elastic-strength.png"
+    },
+    {
+      "name": "Flexible Elongation",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/flexible-elongation.png"
+    },
+    {
+      "name": "Reflexive Rubber",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/reflexive-rubber.png"
+    },
+    {
+      "name": "Stretch Punch",
+      "hero": "Mister Fantastic",
+      "path": "/icons/mister-fantastic/stretch-punch.png"
+    },
+    {
+      "name": "Ancient Ankh",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/ancient-ankh.png"
+    },
+    {
+      "name": "Crescent Dart",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/crescent-dart.png"
+    },
+    {
+      "name": "Hand Of Khonshu",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/hand-of-khonshu.png"
+    },
+    {
+      "name": "Moon Blade",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/moon-blade.png"
+    },
+    {
+      "name": "Moonlight Hook",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/moonlight-hook.png"
+    },
+    {
+      "name": "Night Glider",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/night-glider.png"
+    },
+    {
+      "name": "Rising Leap",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/rising-leap.png"
+    },
+    {
+      "name": "Triple Eclipse",
+      "hero": "Moon Knight",
+      "path": "/icons/moon-knight/triple-eclipse.png"
+    },
+    {
+      "name": "Aquatic Dominion",
+      "hero": "Namor",
+      "path": "/icons/namor/aquatic-dominion.png"
+    },
+    {
+      "name": "Blessing Of The Deep",
+      "hero": "Namor",
+      "path": "/icons/namor/blessing-of-the-deep.png"
+    },
+    {
+      "name": "Horn Of Proteus",
+      "hero": "Namor",
+      "path": "/icons/namor/horn-of-proteus.png"
+    },
+    {
+      "name": "Tide Fall",
+      "hero": "Namor",
+      "path": "/icons/namor/tide-fall.png"
+    },
+    {
+      "name": "Trident Of Neptune",
+      "hero": "Namor",
+      "path": "/icons/namor/trident-of-neptune.png"
+    },
+    {
+      "name": "Wrath Of The Seven Seas",
+      "hero": "Namor",
+      "path": "/icons/namor/wrath-of-the-seven-seas.png"
+    },
+    {
+      "name": "Crawler Cling",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/crawler-cling.png"
+    },
+    {
+      "name": "Forged Brimstone",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/forged-brimstone.png"
+    },
+    {
+      "name": "Phasing Finale",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/phasing-finale.png"
+    },
+    {
+      "name": "Smoke Shift",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/smoke-shift.png"
+    },
+    {
+      "name": "Swift Intervention",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/swift-intervention.png"
+    },
+    {
+      "name": "Tandem Teleport",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/tandem-teleport.png"
+    },
+    {
+      "name": "Three-Sword Style",
+      "hero": "Nightcrawler",
+      "path": "/icons/nightcrawler/three-sword-style.png"
+    },
+    {
+      "name": "Arachno-Mine",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/arachno-mine.png"
+    },
+    {
+      "name": "Bionic Spider-Nest",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/bionic-spider-nest.png"
+    },
+    {
+      "name": "Cyber-Bond",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/cyber-bond.png"
+    },
+    {
+      "name": "Cyber-Web Cluster",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/cyber-web-cluster.png"
+    },
+    {
+      "name": "Cyber-Web Snare",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/cyber-web-snare.png"
+    },
+    {
+      "name": "Spider-Sweeper",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/spider-sweeper.png"
+    },
+    {
+      "name": "Wall Crawl",
+      "hero": "Peni Parker",
+      "path": "/icons/peni-parker/wall-crawl.png"
+    },
+    {
+      "name": "Cosmic Flames",
+      "hero": "Phoenix",
+      "path": "/icons/phoenix/cosmic-flames.png"
+    },
+    {
+      "name": "Dark Ascent",
+      "hero": "Phoenix",
+      "path": "/icons/phoenix/dark-ascent.png"
+    },
+    {
+      "name": "Endsong Inferno",
+      "hero": "Phoenix",
+      "path": "/icons/phoenix/endsong-inferno.png"
+    },
+    {
+      "name": "Psionic Detonation",
+      "hero": "Phoenix",
+      "path": "/icons/phoenix/psionic-detonation.png"
+    },
+    {
+      "name": "Telepathic Illusion",
+      "hero": "Phoenix",
+      "path": "/icons/phoenix/telepathic-illusion.png"
+    },
+    {
+      "name": "Dance Of The Butterfly",
+      "hero": "Psylocke",
+      "path": "/icons/psylocke/dance-of-the-butterfly.png"
+    },
+    {
+      "name": "Psi-Blade Dash",
+      "hero": "Psylocke",
+      "path": "/icons/psylocke/psi-blade-dash.png"
+    },
+    {
+      "name": "Psionic Crossbow",
+      "hero": "Psylocke",
+      "path": "/icons/psylocke/psionic-crossbow.png"
+    },
+    {
+      "name": "Psychic Stealth",
+      "hero": "Psylocke",
+      "path": "/icons/psylocke/psychic-stealth.png"
+    },
+    {
+      "name": "Wing Shurikens",
+      "hero": "Psylocke",
+      "path": "/icons/psylocke/wing-shurikens.png"
+    },
+    {
+      "name": "Bombard Mode",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/bombard-mode.png"
+    },
+    {
+      "name": "B.R.B.",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/brb.png"
+    },
+    {
+      "name": "C.Y.A.",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/cya.png"
+    },
+    {
+      "name": "Flying Ace",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/flying-ace.png"
+    },
+    {
+      "name": "Jetpack Dash",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/jetpack-dash.png"
+    },
+    {
+      "name": "Repair Mode",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/repair-mode.png"
+    },
+    {
+      "name": "Wild Crawl",
+      "hero": "Rocket Raccoon",
+      "path": "/icons/rocket-raccoon/wild-crawl.png"
+    },
+    {
+      "name": "Ability Absorption",
+      "hero": "Rogue",
+      "path": "/icons/rogue/ability-absorption.png"
+    },
+    {
+      "name": "Chrono Kick Combo",
+      "hero": "Rogue",
+      "path": "/icons/rogue/chrono-kick-combo.png"
+    },
+    {
+      "name": "Defensive Stance",
+      "hero": "Rogue",
+      "path": "/icons/rogue/defensive-stance.png"
+    },
+    {
+      "name": "Fatal Attraction",
+      "hero": "Rogue",
+      "path": "/icons/rogue/fatal-attraction.png"
+    },
+    {
+      "name": "Heartbreaker",
+      "hero": "Rogue",
+      "path": "/icons/rogue/heartbreaker.png"
+    },
+    {
+      "name": "Power Surge Punch",
+      "hero": "Rogue",
+      "path": "/icons/rogue/power-surge-punch.png"
+    },
+    {
+      "name": "Southern Brawl",
+      "hero": "Rogue",
+      "path": "/icons/rogue/southern-brawl.png"
+    },
+    {
+      "name": "Chaos Control",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/chaos-control.png"
+    },
+    {
+      "name": "Chthonian Burst",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/chthonian-burst.png"
+    },
+    {
+      "name": "Dark Seal",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/dark-seal.png"
+    },
+    {
+      "name": "Mystic Projection",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/mystic-projection.png"
+    },
+    {
+      "name": "Reality Erasure",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/reality-erasure.png"
+    },
+    {
+      "name": "Scarlet Hex",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/scarlet-hex.png"
+    },
+    {
+      "name": "Telekinesis",
+      "hero": "Scarlet Witch",
+      "path": "/icons/scarlet-witch/telekinesis.png"
+    },
+    {
+      "name": "Amazing Combo",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/amazing-combo.png"
+    },
+    {
+      "name": "Get Over Here!",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/get-over-here.png"
+    },
+    {
+      "name": "Spectacular Spin",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/spectacular-spin.png"
+    },
+    {
+      "name": "Spider-Power",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/spider-power.png"
+    },
+    {
+      "name": "Spider-Sense",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/spider-sense.png"
+    },
+    {
+      "name": "Thwip And Flip",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/thwip-and-flip.png"
+    },
+    {
+      "name": "Wall Crawl",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/wall-crawl.png"
+    },
+    {
+      "name": "Web-Cluster",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/web-cluster.png"
+    },
+    {
+      "name": "Web-Swing",
+      "hero": "Spider-Man",
+      "path": "/icons/spider-man/web-swing.png"
+    },
+    {
+      "name": "Burst Acorn",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/burst-acorn.png"
+    },
+    {
+      "name": "Mammal Bond",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/mammal-bond.png"
+    },
+    {
+      "name": "Squirrel Blockade",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/squirrel-blockade.png"
+    },
+    {
+      "name": "Squirrel Support",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/squirrel-support.png"
+    },
+    {
+      "name": "Tail Bounce",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/tail-bounce.png"
+    },
+    {
+      "name": "Unbeatable Squirrel Tsunami",
+      "hero": "Squirrel Girl",
+      "path": "/icons/squirrel-girl/unbeatable-squirrel-tsunami.png"
+    },
+    {
+      "name": "Blaster Barrage",
+      "hero": "Star-Lord",
+      "path": "/icons/star-lord/blaster-barrage.png"
+    },
+    {
+      "name": "Element Guns",
+      "hero": "Star-Lord",
+      "path": "/icons/star-lord/element-guns.png"
+    },
+    {
+      "name": "Galactic Legend",
+      "hero": "Star-Lord",
+      "path": "/icons/star-lord/galactic-legend.png"
+    },
+    {
+      "name": "Rocket Propulsion",
+      "hero": "Star-Lord",
+      "path": "/icons/star-lord/rocket-propulsion.png"
+    },
+    {
+      "name": "Stellar Shift",
+      "hero": "Star-Lord",
+      "path": "/icons/star-lord/stellar-shift.png"
+    },
+    {
+      "name": "Bolt Rush",
+      "hero": "Storm",
+      "path": "/icons/storm/bolt-rush.png"
+    },
+    {
+      "name": "Goddess Boost",
+      "hero": "Storm",
+      "path": "/icons/storm/goddess-boost.png"
+    },
+    {
+      "name": "Omega Hurricane",
+      "hero": "Storm",
+      "path": "/icons/storm/omega-hurricane.png"
+    },
+    {
+      "name": "Weather Control",
+      "hero": "Storm",
+      "path": "/icons/storm/weather-control.png"
+    },
+    {
+      "name": "Wind Blade",
+      "hero": "Storm",
+      "path": "/icons/storm/wind-blade.png"
+    },
+    {
+      "name": "Teamup Gammamaelstrom",
+      "hero": "Team-Up",
+      "path": "/icons/teamup-gammamaelstrom.png"
+    },
+    {
+      "name": "Abyssal Veil",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/abyssal-veil.png"
+    },
+    {
+      "name": "Accursed Pistols",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/accursed-pistols.png"
+    },
+    {
+      "name": "Demon Of The End",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/demon-of-the-end.png"
+    },
+    {
+      "name": "Leaded Transformation",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/leaded-transformation.png"
+    },
+    {
+      "name": "Mantle Of Oblivion",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/mantle-of-oblivion.png"
+    },
+    {
+      "name": "Ruinous Pact",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/ruinous-pact.png"
+    },
+    {
+      "name": "Void Walk",
+      "hero": "The Hood",
+      "path": "/icons/the-hood/void-walk.png"
+    },
+    {
+      "name": "Adjudication",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/adjudication.png"
+    },
+    {
+      "name": "Culling Turret",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/culling-turret.png"
+    },
+    {
+      "name": "Deliverance",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/deliverance.png"
+    },
+    {
+      "name": "Final Judgement",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/final-judgement.png"
+    },
+    {
+      "name": "Scourge Grenade",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/scourge-grenade.png"
+    },
+    {
+      "name": "Vantage Connection",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/vantage-connection.png"
+    },
+    {
+      "name": "Warrior's Gaze",
+      "hero": "The Punisher",
+      "path": "/icons/the-punisher/warriors-gaze.png"
+    },
+    {
+      "name": "Battle Blitz",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/battle-blitz.png"
+    },
+    {
+      "name": "Clobberin' Time",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/clobberin-time.png"
+    },
+    {
+      "name": "Embattled Leap",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/embattled-leap.png"
+    },
+    {
+      "name": "Rocky Jab",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/rocky-jab.png"
+    },
+    {
+      "name": "Stone Haymaker",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/stone-haymaker.png"
+    },
+    {
+      "name": "Unyielding Will",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/unyielding-will.png"
+    },
+    {
+      "name": "Yancy Street Charge",
+      "hero": "The Thing",
+      "path": "/icons/the-thing/yancy-street-charge.png"
+    },
+    {
+      "name": "Awakening Rune",
+      "hero": "Thor",
+      "path": "/icons/thor/awakening-rune.png"
+    },
+    {
+      "name": "God Of Thunder",
+      "hero": "Thor",
+      "path": "/icons/thor/god-of-thunder.png"
+    },
+    {
+      "name": "Hammer Throw",
+      "hero": "Thor",
+      "path": "/icons/thor/hammer-throw.png"
+    },
+    {
+      "name": "Lightning Realm",
+      "hero": "Thor",
+      "path": "/icons/thor/lightning-realm.png"
+    },
+    {
+      "name": "Mjölnir Bash",
+      "hero": "Thor",
+      "path": "/icons/thor/mjolnir-bash.png"
+    },
+    {
+      "name": "Storm Surge",
+      "hero": "Thor",
+      "path": "/icons/thor/storm-surge.png"
+    },
+    {
+      "name": "Thorforce",
+      "hero": "Thor",
+      "path": "/icons/thor/thorforce.png"
+    },
+    {
+      "name": "Dynamic Flight",
+      "hero": "Ultron",
+      "path": "/icons/ultron/dynamic-flight.png"
+    },
+    {
+      "name": "Encephalo-Ray",
+      "hero": "Ultron",
+      "path": "/icons/ultron/encephalo-ray.png"
+    },
+    {
+      "name": "Imperative: Firewall",
+      "hero": "Ultron",
+      "path": "/icons/ultron/imperative-firewall.png"
+    },
+    {
+      "name": "Imperative: Patch",
+      "hero": "Ultron",
+      "path": "/icons/ultron/imperative-patch.png"
+    },
+    {
+      "name": "Rage Of Ultron",
+      "hero": "Ultron",
+      "path": "/icons/ultron/rage-of-ultron.png"
+    },
+    {
+      "name": "Alien Biology",
+      "hero": "Venom",
+      "path": "/icons/venom/alien-biology.png"
+    },
+    {
+      "name": "Cellular Corrosion",
+      "hero": "Venom",
+      "path": "/icons/venom/cellular-corrosion.png"
+    },
+    {
+      "name": "Dark Predation",
+      "hero": "Venom",
+      "path": "/icons/venom/dark-predation.png"
+    },
+    {
+      "name": "Feast Of The Abyss",
+      "hero": "Venom",
+      "path": "/icons/venom/feast-of-the-abyss.png"
+    },
+    {
+      "name": "Frenzied Arrival",
+      "hero": "Venom",
+      "path": "/icons/venom/frenzied-arrival.png"
+    },
+    {
+      "name": "Symbiotic Resilience",
+      "hero": "Venom",
+      "path": "/icons/venom/symbiotic-resilience.png"
+    },
+    {
+      "name": "Venom Swing",
+      "hero": "Venom",
+      "path": "/icons/venom/venom-swing.png"
+    },
+    {
+      "name": "Claw Strike",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/claw-strike.png"
+    },
+    {
+      "name": "Fox Form Awakening",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/fox-form-awakening.png"
+    },
+    {
+      "name": "Kumiho Unleashed",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/kumiho-unleashed.png"
+    },
+    {
+      "name": "Predatory Pounce",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/predatory-pounce.png"
+    },
+    {
+      "name": "Spectral Surge",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/spectral-surge.png"
+    },
+    {
+      "name": "Spirit Sanctuary",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/spirit-sanctuary.png"
+    },
+    {
+      "name": "Tail Sweep",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/tail-sweep.png"
+    },
+    {
+      "name": "Yeowoo Guseul",
+      "hero": "White Fox",
+      "path": "/icons/white-fox/yeowoo-guseul.png"
+    },
+    {
+      "name": "Bionic Hook",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/bionic-hook.png"
+    },
+    {
+      "name": "Ceaseless Charge",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/ceaseless-charge.png"
+    },
+    {
+      "name": "Kraken Impact",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/kraken-impact.png"
+    },
+    {
+      "name": "Roterstern",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/roterstern.png"
+    },
+    {
+      "name": "Tainted Voltage",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/tainted-voltage.png"
+    },
+    {
+      "name": "Trooper's Fist",
+      "hero": "Winter Soldier",
+      "path": "/icons/winter-soldier/troopers-fist.png"
+    },
+    {
+      "name": "Berserker Rage",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/berserker-rage.png"
+    },
+    {
+      "name": "Feral Leap",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/feral-leap.png"
+    },
+    {
+      "name": "Last Stand",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/last-stand.png"
+    },
+    {
+      "name": "Regenerative Healing Factor",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/regenerative-healing-factor.png"
+    },
+    {
+      "name": "Savage Claw",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/savage-claw.png"
+    },
+    {
+      "name": "Undying Animal",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/undying-animal.png"
+    },
+    {
+      "name": "Vicious Rampage",
+      "hero": "Wolverine",
+      "path": "/icons/wolverine/vicious-rampage.png"
+    }
+  ]
+}
