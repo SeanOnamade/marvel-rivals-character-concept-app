@@ -1,5 +1,6 @@
 // Downloads the icons listed in ability-icon-sources.json into public/icons.
-// Source: PSYLOCKE.GG (https://psylocke.gg/assets), used with their permission.
+// Sources: PSYLOCKE.GG (https://psylocke.gg/assets), used with their permission,
+// and rivalskins.com (https://rivalskins.com/assets/) for Deadpool and Hulk.
 // Files are fetched one at a time with a pause between requests. Existing files are skipped,
 // so an interrupted run can be resumed.
 import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';

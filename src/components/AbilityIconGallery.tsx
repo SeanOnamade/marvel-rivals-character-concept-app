@@ -155,6 +155,15 @@ const AbilityIconGallery: React.FC<AbilityIconGalleryProps> = ({ currentIcon, on
                             >
                                 PSYLOCKE.GG
                             </a>
+                            {' and '}
+                            <a
+                                href="https://rivalskins.com/assets/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline hover:text-white"
+                            >
+                                rivalskins.com
+                            </a>
                         </p>
                     </div>
                     <button

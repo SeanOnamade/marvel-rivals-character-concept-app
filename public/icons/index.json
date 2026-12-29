@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T01:52:16.884Z",
-  "count": 380,
+  "generatedAt": "2026-12-29T22:26:41.435Z",
+  "count": 409,
   "heroes": [
     "Adam Warlock",
     "Angela",
@@ -13,6 +13,7 @@
     "Cloak & Dagger",
     "Cyclops",
     "Daredevil",
+    "Deadpool",
     "Devil Dinosaur",
     "Doctor Strange",
     "Dracula",
@@ -23,6 +24,7 @@
     "Groot",
     "Hawkeye",
     "Hela",
+    "Hulk",
     "Human Torch",
     "Invisible Woman",
     "Iron Fist",
@@ -441,6 +443,116 @@
       "path": "/icons/daredevil/sonic-pursuit.png"
     },
     {
+      "name": "Bunny Hop",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/bunny-hop.png"
+    },
+    {
+      "name": "Deadpool in Your Area (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/deadpool-in-your-area-upgraded.png"
+    },
+    {
+      "name": "Deadpool in Your Area",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/deadpool-in-your-area.png"
+    },
+    {
+      "name": "Dual Desert Eagles (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/dual-desert-eagles-upgraded.png"
+    },
+    {
+      "name": "Dual Desert Eagles",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/dual-desert-eagles.png"
+    },
+    {
+      "name": "Hazardous Hijinks (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/hazardous-hijinks-upgraded.png"
+    },
+    {
+      "name": "Hazardous Hijinks",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/hazardous-hijinks.png"
+    },
+    {
+      "name": "Headshot (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/headshot-upgraded.png"
+    },
+    {
+      "name": "Headshot",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/headshot.png"
+    },
+    {
+      "name": "Healing Factor",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/healing-factor.png"
+    },
+    {
+      "name": "Kick Katana (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/kick-katana-upgraded.png"
+    },
+    {
+      "name": "Kick Katana",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/kick-katana.png"
+    },
+    {
+      "name": "Lock and Load",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/lock-and-load.png"
+    },
+    {
+      "name": "Magical Unicorn Shield (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/magical-unicorn-shield-upgraded.png"
+    },
+    {
+      "name": "Magical Unicorn Shield",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/magical-unicorn-shield.png"
+    },
+    {
+      "name": "Maximum Flair",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/maximum-flair.png"
+    },
+    {
+      "name": "Pop Quiz (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/pop-quiz-upgraded.png"
+    },
+    {
+      "name": "Pop Quiz",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/pop-quiz.png"
+    },
+    {
+      "name": "Skill Issue (Upgraded)",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/skill-issue-upgraded.png"
+    },
+    {
+      "name": "Skill Issue",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/skill-issue.png"
+    },
+    {
+      "name": "Slice and Dice",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/slice-and-dice.png"
+    },
+    {
+      "name": "Upgrade",
+      "hero": "Deadpool",
+      "path": "/icons/deadpool/upgrade.png"
+    },
+    {
       "name": "Apex Advantage",
       "hero": "Devil Dinosaur",
       "path": "/icons/devil-dinosaur/apex-advantage.png"
@@ -814,6 +926,41 @@
       "name": "Soul Drainer",
       "hero": "Hela",
       "path": "/icons/hela/soul-drainer.png"
+    },
+    {
+      "name": "Gamma Burst",
+      "hero": "Hulk",
+      "path": "/icons/hulk/gamma-burst.png"
+    },
+    {
+      "name": "Heavy Blow",
+      "hero": "Hulk",
+      "path": "/icons/hulk/heavy-blow.png"
+    },
+    {
+      "name": "Hulk Smash",
+      "hero": "Hulk",
+      "path": "/icons/hulk/hulk-smash.png"
+    },
+    {
+      "name": "Incredible Leap",
+      "hero": "Hulk",
+      "path": "/icons/hulk/incredible-leap.png"
+    },
+    {
+      "name": "Indestructible Guard",
+      "hero": "Hulk",
+      "path": "/icons/hulk/indestructible-guard.png"
+    },
+    {
+      "name": "Radioactive Lockdown",
+      "hero": "Hulk",
+      "path": "/icons/hulk/radioactive-lockdown.png"
+    },
+    {
+      "name": "World Breaker",
+      "hero": "Hulk",
+      "path": "/icons/hulk/world-breaker.png"
     },
     {
       "name": "Blazing Blast",

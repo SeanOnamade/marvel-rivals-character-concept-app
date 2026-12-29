@@ -282,7 +282,7 @@ npm run icons:index
 
 The editor reads `public/icons/index.json`, so new files show up in the ability icon gallery after that command.
 
-Hero ability icons were sourced from [PSYLOCKE.GG](https://psylocke.gg/assets?category=hero-ability-icons). The list is in `scripts/ability-icon-sources.json`, and `npm run icons:download` fetches any that are missing.
+Hero ability icons were sourced from [PSYLOCKE.GG](https://psylocke.gg/assets?category=hero-ability-icons), with Deadpool's and Hulk's from [rivalskins.com](https://rivalskins.com/assets/). The list is in `scripts/ability-icon-sources.json`, and `npm run icons:download` fetches any that are missing.
 
 ### Color Scheme
 

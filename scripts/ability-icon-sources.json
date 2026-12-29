@@ -456,6 +456,138 @@
     "url": "https://cdn.psylocke.gg/marvel-rivals/objects/43/43c43d8a5cb59d69b73bfdf6cf8e63d2f1341e0259f00536b12a5242a8513c52"
   },
   {
+    "file": "deadpool/bunny-hop.png",
+    "name": "Bunny Hop",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_bunny-hop.png"
+  },
+  {
+    "file": "deadpool/deadpool-in-your-area-upgraded.png",
+    "name": "Deadpool in Your Area (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_deadpool-in-your-area-duelist-upgraded.png"
+  },
+  {
+    "file": "deadpool/deadpool-in-your-area.png",
+    "name": "Deadpool in Your Area",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_deadpool-in-your-area-duelist.png"
+  },
+  {
+    "file": "deadpool/dual-desert-eagles-upgraded.png",
+    "name": "Dual Desert Eagles (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_dual-desert-eagles-duelist-upgraded.png"
+  },
+  {
+    "file": "deadpool/dual-desert-eagles.png",
+    "name": "Dual Desert Eagles",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_dual-desert-eagles-duelist.png"
+  },
+  {
+    "file": "deadpool/hazardous-hijinks-upgraded.png",
+    "name": "Hazardous Hijinks (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_hazardous-hijinks-duelist-upgraded.png"
+  },
+  {
+    "file": "deadpool/hazardous-hijinks.png",
+    "name": "Hazardous Hijinks",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_hazardous-hijinks-duelist.png"
+  },
+  {
+    "file": "deadpool/headshot-upgraded.png",
+    "name": "Headshot (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_headshot-duelist-upgraded.png"
+  },
+  {
+    "file": "deadpool/headshot.png",
+    "name": "Headshot",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_headshot-duelist.png"
+  },
+  {
+    "file": "deadpool/healing-factor.png",
+    "name": "Healing Factor",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_healing-factor.png"
+  },
+  {
+    "file": "deadpool/kick-katana-upgraded.png",
+    "name": "Kick Katana (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_kick-katana-duelist-upgraded.png"
+  },
+  {
+    "file": "deadpool/kick-katana.png",
+    "name": "Kick Katana",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_kick-katana-duelist.png"
+  },
+  {
+    "file": "deadpool/lock-and-load.png",
+    "name": "Lock and Load",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_lock-and-load.png"
+  },
+  {
+    "file": "deadpool/magical-unicorn-shield-upgraded.png",
+    "name": "Magical Unicorn Shield (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_magical-unicorn-shield-upgraded.png"
+  },
+  {
+    "file": "deadpool/magical-unicorn-shield.png",
+    "name": "Magical Unicorn Shield",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_magical-unicorn-shield.png"
+  },
+  {
+    "file": "deadpool/maximum-flair.png",
+    "name": "Maximum Flair",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_maximum-flair.png"
+  },
+  {
+    "file": "deadpool/pop-quiz-upgraded.png",
+    "name": "Pop Quiz (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_pop-quiz-upgraded.png"
+  },
+  {
+    "file": "deadpool/pop-quiz.png",
+    "name": "Pop Quiz",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_pop-quiz.png"
+  },
+  {
+    "file": "deadpool/skill-issue-upgraded.png",
+    "name": "Skill Issue (Upgraded)",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_skill-issue-upgraded.png"
+  },
+  {
+    "file": "deadpool/skill-issue.png",
+    "name": "Skill Issue",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_skill-issue.png"
+  },
+  {
+    "file": "deadpool/slice-and-dice.png",
+    "name": "Slice and Dice",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_slice-and-dice.png"
+  },
+  {
+    "file": "deadpool/upgrade.png",
+    "name": "Upgrade",
+    "hero": "Deadpool",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/deadpool_upgrade.png"
+  },
+  {
     "file": "devil-dinosaur/apex-advantage.png",
     "name": "Apex Advantage",
     "hero": "Devil Dinosaur",
@@ -874,6 +1006,48 @@
     "name": "Soul Drainer",
     "hero": "Hela",
     "url": "https://cdn.psylocke.gg/marvel-rivals/objects/68/686338cfd56ff6ec35b40b2a63290cec0ae46dad91d00887202f9f0c5e642325"
+  },
+  {
+    "file": "hulk/gamma-burst.png",
+    "name": "Gamma Burst",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_gamma-burst.png"
+  },
+  {
+    "file": "hulk/heavy-blow.png",
+    "name": "Heavy Blow",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_heavy-blow.png"
+  },
+  {
+    "file": "hulk/hulk-smash.png",
+    "name": "Hulk Smash",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_hulk-smash.png"
+  },
+  {
+    "file": "hulk/incredible-leap.png",
+    "name": "Incredible Leap",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_incredible-leap.png"
+  },
+  {
+    "file": "hulk/indestructible-guard.png",
+    "name": "Indestructible Guard",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_indestructible-guard.png"
+  },
+  {
+    "file": "hulk/radioactive-lockdown.png",
+    "name": "Radioactive Lockdown",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_radioactive-lockdown.png"
+  },
+  {
+    "file": "hulk/world-breaker.png",
+    "name": "World Breaker",
+    "hero": "Hulk",
+    "url": "https://rivalskins.com/wp-content/uploads/marvel-assets/ui/heroes/abilities/hulk_world-breaker.png"
   },
   {
     "file": "human-torch/blazing-blast.png",
