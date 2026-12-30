@@ -10,8 +10,10 @@ import FormEditor, { FormEditorHandle } from './components/FormEditor';
 import AbilityPageRenderer from './components/AbilityPageRenderer';
 import ExportButton from './components/ExportButton';
 import SaveTemplateButton from './components/SaveTemplateButton';
+import AutosaveWarning from './components/AutosaveWarning';
 
 const AUTOSAVE_DELAY_MS = 500;
+const AUTOSAVE_RETRY_MS = 5000;
 
 interface EditorProps {
     initialState: SessionState;
@@ -31,26 +33,33 @@ function Editor({ initialState, wasRestored }: EditorProps) {
     } = useHistory<SessionState>(initialState);
 
     // Autosave shortly after each change, or right away if the tab is being hidden or closed
-    const lastSavedRef = useRef(appState);
+    const lastSavedRef = useRef<SessionState | null>(appState);
     const [saveFailed, setSaveFailed] = useState(false);
     useEffect(() => {
+        let replaced = false; // By a newer state, which does its own saving
+        let timer: ReturnType<typeof setTimeout>;
         const save = () => {
+            clearTimeout(timer);
             if (lastSavedRef.current === appState) return;
             lastSavedRef.current = appState;
             saveSession(appState).then(
                 () => setSaveFailed(false),
                 (error) => {
                     console.error('Autosave failed:', error);
+                    if (lastSavedRef.current !== appState) return;
+                    lastSavedRef.current = null;
                     setSaveFailed(true);
+                    if (!replaced) timer = setTimeout(save, AUTOSAVE_RETRY_MS);
                 }
             );
         };
         const saveIfHidden = () => {
             if (document.visibilityState === 'hidden') save();
         };
-        const timer = setTimeout(save, AUTOSAVE_DELAY_MS);
+        timer = setTimeout(save, AUTOSAVE_DELAY_MS);
         document.addEventListener('visibilitychange', saveIfHidden);
         return () => {
+            replaced = true;
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', saveIfHidden);
         };
@@ -264,14 +273,13 @@ function Editor({ initialState, wasRestored }: EditorProps) {
 
     return (
         <div className="min-h-screen bg-marvel-dark">
-            {(saveFailed || showRestored) && (
+            {saveFailed && <AutosaveWarning />}
+            {showRestored && !saveFailed && (
                 <div
                     role="status"
-                    className={`fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border bg-marvel-metal text-sm shadow-2xl pointer-events-none ${
-                        saveFailed ? 'border-red-500 text-red-400' : 'border-marvel-yellow/50 text-marvel-yellow'
-                    }`}
+                    className="fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-sm text-marvel-yellow shadow-2xl pointer-events-none"
                 >
-                    {saveFailed ? 'Autosave failed. Use Save Template to keep your work.' : 'Restored your last session'}
+                    Restored your last session
                 </div>
             )}
             {/* Header */}
@@ -297,6 +305,24 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                                     className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
                                 >
                                     rivalskins.com
+                                </a>
+                                {', '}
+                                <a
+                                    href="https://psylocke.gg/assets"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
+                                >
+                                    PSYLOCKE.GG
+                                </a>
+                                {' and the '}
+                                <a
+                                    href="https://marvelrivals.fandom.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
+                                >
+                                    Marvel Rivals Wiki
                                 </a>
                             </p>
                         </div>

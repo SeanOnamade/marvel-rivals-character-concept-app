@@ -18,7 +18,13 @@ const openDb = (): Promise<IDBDatabase> => {
     dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, 1);
         request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+            const db = request.result;
+            db.onclose = () => {
+                dbPromise = null; // The browser closed it, so the next save needs a new connection
+            };
+            resolve(db);
+        };
         request.onerror = () => reject(request.error);
     }).catch((error) => {
         dbPromise = null; // Let the next save try again
@@ -27,7 +33,7 @@ const openDb = (): Promise<IDBDatabase> => {
     return dbPromise;
 };
 
-export const saveSession = async (state: SessionState): Promise<void> => {
+const writeSession = async (state: SessionState): Promise<void> => {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE, 'readwrite');
@@ -36,6 +42,18 @@ export const saveSession = async (state: SessionState): Promise<void> => {
         transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () => reject(transaction.error);
     });
+};
+
+export const saveSession = async (state: SessionState): Promise<void> => {
+    try {
+        await writeSession(state);
+    } catch {
+        // The connection may have gone bad, so try once more with a new one
+        const oldDb = dbPromise;
+        dbPromise = null;
+        oldDb?.then((db) => db.close(), () => {});
+        await writeSession(state);
+    }
 };
 
 // Returns null when there is nothing usable to restore
