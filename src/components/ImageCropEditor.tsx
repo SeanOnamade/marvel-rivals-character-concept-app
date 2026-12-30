@@ -12,23 +12,25 @@ interface CropBounds {
 interface ImageCropEditorProps {
     imageUrl: string;
     initialCrop?: CropBounds;
+    flip?: boolean; // Show the image mirrored, as it appears on the page
     onApply: (crop: CropBounds) => void;
     onCancel: () => void;
 }
 
+const NO_CROP: CropBounds = { top: 0, left: 0, right: 0, bottom: 0 };
+
 const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
     imageUrl,
     initialCrop,
+    flip = false,
     onApply,
     onCancel,
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [crop, setCrop] = useState<CropBounds>(initialCrop || {
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-    });
+    // Crops are saved for the unflipped image, so left and right swap on the way in and out
+    const mirror = (bounds: CropBounds): CropBounds =>
+        flip ? { ...bounds, left: bounds.right, right: bounds.left } : bounds;
+    const [crop, setCrop] = useState<CropBounds>(() => mirror(initialCrop || NO_CROP));
     const [dragging, setDragging] = useState<string | null>(null);
     const [startPos, setStartPos] = useState({ x: 0, y: 0 });
     const [startCrop, setStartCrop] = useState<CropBounds>(crop);
@@ -157,6 +159,7 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                         src={imageUrl} 
                         alt="Crop preview" 
                         className="block max-w-full max-h-[50vh] w-auto h-auto"
+                        style={flip ? { transform: 'scaleX(-1)' } : undefined}
                     />
 
                     {/* Darkened overlay for cropped areas */}
@@ -277,14 +280,14 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                     <span>Right: {crop.right.toFixed(0)}%</span>
                     <span>Bottom: {crop.bottom.toFixed(0)}%</span>
                     <div className="flex gap-2">
-                        <CropClipboardButtons crop={crop} onPaste={setCrop} />
+                        <CropClipboardButtons crop={mirror(crop)} onPaste={(pasted) => setCrop(mirror(pasted))} />
                     </div>
                 </div>
 
                 {/* Action buttons */}
                 <div className="flex justify-end gap-3 mt-4">
                     <button
-                        onClick={() => setCrop({ top: 0, left: 0, right: 0, bottom: 0 })}
+                        onClick={() => setCrop(NO_CROP)}
                         className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
                     >
                         Reset
@@ -297,7 +300,7 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                         Cancel
                     </button>
                     <button
-                        onClick={() => onApply(crop)}
+                        onClick={() => onApply(mirror(crop))}
                         className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-500 transition-colors"
                     >
                         <Check className="w-4 h-4" />

@@ -25,9 +25,10 @@ export interface Ability {
     hotkey: string;
     hotkeyConsole?: string; // Console button equivalent
     icon?: string;
-    iconScale?: number; // Icon scale (0.5 to 2, default 1)
+    iconScale?: number; // Icon scale (0.2 to 4, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
+    iconFlip?: boolean; // Mirror the icon left to right
     isPassive?: boolean; // Passives appear at bottom of abilities column
     isUltimate?: boolean; // Style as ultimate ability (yellow glow) within blocks
 }
@@ -39,9 +40,10 @@ export interface Attack {
     hotkey: string;
     hotkeyConsole?: string;
     icon?: string;
-    iconScale?: number; // Icon scale (0.5 to 2, default 1)
+    iconScale?: number; // Icon scale (0.2 to 4, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
+    iconFlip?: boolean; // Mirror the icon left to right
 }
 
 export interface TeamUpAbility {
@@ -51,9 +53,10 @@ export interface TeamUpAbility {
     hotkey: string; // Team-ups have hotkeys like Z, C, etc.
     hotkeyConsole?: string;
     icon?: string;
-    iconScale?: number; // Icon scale (0.5 to 2, default 1)
+    iconScale?: number; // Icon scale (0.2 to 4, default 1)
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
+    iconFlip?: boolean; // Mirror the icon left to right
     iconCrop?: CropBounds; // Crop for the team-up icon
     isPassive?: boolean; // Team-ups can be passive too
     isAnchor?: boolean; // true = hero is anchor, false = hero is secondary (default: true)
@@ -132,6 +135,7 @@ export interface ColumnData {
     iconScale?: number;
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
+    iconFlip?: boolean; // Mirror the icon left to right
     blocks: PageBlock[];
 }
 
@@ -216,6 +220,7 @@ export interface HeroImageSettings {
     offsetX: number; // -100 to 100, percentage offset
     offsetY: number; // -100 to 100, percentage offset
     fadeAmount: number; // 0 to 100, how much fade on edges (default 50)
+    flip?: boolean; // Mirror the image left to right
     // Visual crop bounds
     crop?: CropBounds;
 }
@@ -260,6 +265,10 @@ export interface HeroData {
     ultimate: Ability; // Appears at TOP of abilities column
     additionalPages: ContentPage[]; // Additional pages (like Gambit's card forms)
 }
+
+// The flip belongs to the image, so a page with its own portrait doesn't take on the main portrait's flip
+export const isPortraitFlipped = (heroData: HeroData, page?: ContentPage | null): boolean =>
+    Boolean((page?.portraitImage ? page.portraitSettings : heroData.portraitSettings)?.flip);
 
 // Helper to generate unique IDs
 export const generateId = (): string => {

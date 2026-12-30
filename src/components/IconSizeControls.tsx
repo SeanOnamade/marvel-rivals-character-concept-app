@@ -1,14 +1,19 @@
 import React from 'react';
+import FlipButton from './FlipButton';
+
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 4;
 
 interface IconSizeControlsProps {
     icon?: string;
     scale?: number;
     breakout?: boolean;
-    onChange: (field: 'iconScale' | 'iconBreakout', value: number | boolean) => void;
+    flip?: boolean;
+    onChange: (field: 'iconScale' | 'iconBreakout' | 'iconFlip', value: number | boolean) => void;
 }
 
-// Icon scale slider and Breakout toggle. Hidden until an icon is set.
-const IconSizeControls: React.FC<IconSizeControlsProps> = ({ icon, scale = 1, breakout = false, onChange }) => {
+// Icon scale slider, Flip and Breakout toggles. Hidden until an icon is set.
+const IconSizeControls: React.FC<IconSizeControlsProps> = ({ icon, scale = 1, breakout = false, flip, onChange }) => {
     if (!icon) return null;
 
     return (
@@ -17,8 +22,8 @@ const IconSizeControls: React.FC<IconSizeControlsProps> = ({ icon, scale = 1, br
                 <span>Size</span>
                 <input
                     type="range"
-                    min="0.5"
-                    max="2"
+                    min={MIN_SCALE}
+                    max={MAX_SCALE}
                     step="0.1"
                     value={scale}
                     onChange={(e) => onChange('iconScale', Number(e.target.value))}
@@ -27,6 +32,7 @@ const IconSizeControls: React.FC<IconSizeControlsProps> = ({ icon, scale = 1, br
                 />
                 <span className="w-8 text-right">{scale}x</span>
             </label>
+            <FlipButton flipped={flip} onChange={(value) => onChange('iconFlip', value)} size="xs" />
             <label className="flex items-center gap-1" title="Icon breaks out of container">
                 <input
                     type="checkbox"

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
 import { flushSync } from 'react-dom';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped } from '../types';
 import { loadTemplateFromFile, normalizeHeroData } from '../utils';
 import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
 import AutoGrowTextarea from './AutoGrowTextarea';
@@ -11,6 +11,7 @@ import AbilityIconGallery from './AbilityIconGallery';
 import HeroLogoGallery from './HeroLogoGallery';
 import IconPositionControls from './IconPositionControls';
 import IconSizeControls from './IconSizeControls';
+import FlipButton from './FlipButton';
 import MoveButtons from './MoveButtons';
 import TeamUpHeroesEditor from './TeamUpHeroesEditor';
 import SaveTemplateButton from './SaveTemplateButton';
@@ -1462,7 +1463,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                         {/* Preview thumbnail */}
                         {heroData.portraitImage && (
                             <div className="w-full h-32 border border-marvel-border rounded bg-marvel-dark overflow-hidden">
-                                <img src={heroData.portraitImage} alt="Hero Portrait" className="w-full h-full object-contain" />
+                                <img src={heroData.portraitImage} alt="Hero Portrait" className="w-full h-full object-contain" style={isPortraitFlipped(heroData) ? { transform: 'scaleX(-1)' } : undefined} />
                             </div>
                         )}
                         
@@ -1498,6 +1499,11 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                         <Crop className="w-4 h-4" />
                                         Crop
                                     </button>
+                                    <FlipButton
+                                        flipped={isPortraitFlipped(heroData)}
+                                        onChange={(flip) => updateField('portraitSettings', { ...heroData.portraitSettings || getDefaultPortraitSettings(), flip })}
+                                        size="md"
+                                    />
                                     <button
                                         onClick={() => updateField('portraitImage', undefined)}
                                         className="px-3 py-2 bg-red-600/20 border border-red-600/50 rounded text-sm text-red-400 hover:bg-red-600/30 transition-colors"
@@ -2051,30 +2057,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                             <div className="flex items-center gap-2">
                                 <IconUpload icon={attack.icon} onUpload={(url) => updateAttack(attack.id, 'icon', url)} size="sm" />
-                                {attack.icon && (
-                                    <div className="flex items-center gap-1">
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="2"
-                                            step="0.1"
-                                            value={attack.iconScale || 1}
-                                            onChange={(e) => updateAttack(attack.id, 'iconScale', parseFloat(e.target.value))}
-                                            className="w-16 h-4"
-                                            title={`Scale: ${attack.iconScale || 1}x`}
-                                        />
-                                        <span className="text-[10px] text-gray-500 w-6">{attack.iconScale || 1}x</span>
-                                        <label className="flex items-center gap-1 ml-2" title="Icon breaks out of container">
-                                            <input
-                                                type="checkbox"
-                                                checked={attack.iconBreakout || false}
-                                                onChange={(e) => updateAttack(attack.id, 'iconBreakout', e.target.checked)}
-                                                className="w-3 h-3"
-                                            />
-                                            <span className="text-[9px] text-gray-500">Breakout</span>
-                                        </label>
-                                    </div>
-                                )}
                                 {heroData.attacks.length > 1 && (
                                     <button onClick={() => removeAttack(attack.id)} className="text-red-500 hover:text-red-400">
                                         <Trash2 className="w-4 h-4" />
@@ -2082,6 +2064,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 )}
                             </div>
                         </div>
+                        <IconSizeControls icon={attack.icon} scale={attack.iconScale} breakout={attack.iconBreakout} flip={attack.iconFlip} onChange={(field, value) => updateAttack(attack.id, field, value)} />
                         <IconPositionControls icon={attack.icon} offset={attack.iconOffset} onChange={(iconOffset) => updateAttack(attack.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={attack.name} onChange={(e) => updateAttack(attack.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
@@ -2138,35 +2121,12 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                             <div className="flex items-center gap-2">
                                 <IconUpload icon={teamUp.icon} onUpload={(url) => updateTeamUp(teamUp.id, 'icon', url)} size="sm" />
-                                {teamUp.icon && (
-                                    <div className="flex items-center gap-1">
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="2"
-                                            step="0.1"
-                                            value={teamUp.iconScale || 1}
-                                            onChange={(e) => updateTeamUp(teamUp.id, 'iconScale', parseFloat(e.target.value))}
-                                            className="w-16 h-4"
-                                            title={`Scale: ${teamUp.iconScale || 1}x`}
-                                        />
-                                        <span className="text-[10px] text-gray-500 w-6">{teamUp.iconScale || 1}x</span>
-                                        <label className="flex items-center gap-1 ml-2" title="Icon breaks out of container">
-                                            <input
-                                                type="checkbox"
-                                                checked={teamUp.iconBreakout || false}
-                                                onChange={(e) => updateTeamUp(teamUp.id, 'iconBreakout', e.target.checked)}
-                                                className="w-3 h-3"
-                                            />
-                                            <span className="text-[9px] text-gray-500">Breakout</span>
-                                        </label>
-                                    </div>
-                                )}
                                 <button onClick={() => removeTeamUp(teamUp.id)} className="text-red-500 hover:text-red-400">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
+                        <IconSizeControls icon={teamUp.icon} scale={teamUp.iconScale} breakout={teamUp.iconBreakout} flip={teamUp.iconFlip} onChange={(field, value) => updateTeamUp(teamUp.id, field, value)} />
                         <IconPositionControls icon={teamUp.icon} offset={teamUp.iconOffset} onChange={(iconOffset) => updateTeamUp(teamUp.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={teamUp.name} onChange={(e) => updateTeamUp(teamUp.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
@@ -2208,6 +2168,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             teamUp={teamUp}
                             heroImage={heroData.portraitImage}
                             heroCrop={heroData.portraitSettings?.crop}
+                            heroFlip={isPortraitFlipped(heroData)}
                             onUpdate={(updates) => patchTeamUp(teamUp.id, updates)}
                         />
                     </div>
@@ -2232,32 +2193,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                         <h4 className="text-sm font-bold text-marvel-yellow">Ultimate</h4>
                         <div className="flex items-center gap-2">
                             <IconUpload icon={heroData.ultimate.icon} onUpload={(url) => updateUltimate('icon', url)} size="sm" />
-                            {heroData.ultimate.icon && (
-                                <div className="flex items-center gap-1">
-                                    <input
-                                        type="range"
-                                        min="0.5"
-                                        max="2"
-                                        step="0.1"
-                                        value={heroData.ultimate.iconScale || 1}
-                                        onChange={(e) => updateUltimate('iconScale', parseFloat(e.target.value))}
-                                        className="w-16 h-4"
-                                        title={`Scale: ${heroData.ultimate.iconScale || 1}x`}
-                                    />
-                                    <span className="text-[10px] text-gray-500 w-6">{heroData.ultimate.iconScale || 1}x</span>
-                                    <label className="flex items-center gap-1 ml-2" title="Icon breaks out of container">
-                                        <input
-                                            type="checkbox"
-                                            checked={heroData.ultimate.iconBreakout || false}
-                                            onChange={(e) => updateUltimate('iconBreakout', e.target.checked)}
-                                            className="w-3 h-3"
-                                        />
-                                        <span className="text-[9px] text-gray-500">Breakout</span>
-                                    </label>
-                                </div>
-                            )}
                         </div>
                     </div>
+                    <IconSizeControls icon={heroData.ultimate.icon} scale={heroData.ultimate.iconScale} breakout={heroData.ultimate.iconBreakout} flip={heroData.ultimate.iconFlip} onChange={(field, value) => updateUltimate(field, value)} />
                     <IconPositionControls icon={heroData.ultimate.icon} offset={heroData.ultimate.iconOffset} onChange={(iconOffset) => updateUltimate('iconOffset', iconOffset)} />
                     <div className="grid grid-cols-2 gap-2 mb-2">
                         <input type="text" value={heroData.ultimate.name} onChange={(e) => updateUltimate('name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
@@ -2310,30 +2248,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                             <div className="flex items-center gap-2">
                                 <IconUpload icon={ability.icon} onUpload={(url) => updateAbility(ability.id, 'icon', url)} size="sm" />
-                                {ability.icon && (
-                                    <div className="flex items-center gap-1">
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="2"
-                                            step="0.1"
-                                            value={ability.iconScale || 1}
-                                            onChange={(e) => updateAbility(ability.id, 'iconScale', parseFloat(e.target.value))}
-                                            className="w-16 h-4"
-                                            title={`Scale: ${ability.iconScale || 1}x`}
-                                        />
-                                        <span className="text-[10px] text-gray-500 w-6">{ability.iconScale || 1}x</span>
-                                        <label className="flex items-center gap-1 ml-2" title="Icon breaks out of container">
-                                            <input
-                                                type="checkbox"
-                                                checked={ability.iconBreakout || false}
-                                                onChange={(e) => updateAbility(ability.id, 'iconBreakout', e.target.checked)}
-                                                className="w-3 h-3"
-                                            />
-                                            <span className="text-[9px] text-gray-500">Breakout</span>
-                                        </label>
-                                    </div>
-                                )}
                                 {heroData.abilities.length > 1 && (
                                     <button onClick={() => removeAbility(ability.id)} className="text-red-500 hover:text-red-400">
                                         <Trash2 className="w-4 h-4" />
@@ -2341,6 +2255,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 )}
                             </div>
                         </div>
+                        <IconSizeControls icon={ability.icon} scale={ability.iconScale} breakout={ability.iconBreakout} flip={ability.iconFlip} onChange={(field, value) => updateAbility(ability.id, field, value)} />
                         <IconPositionControls icon={ability.icon} offset={ability.iconOffset} onChange={(iconOffset) => updateAbility(ability.id, 'iconOffset', iconOffset)} />
                         <div className="grid grid-cols-2 gap-2 mb-2">
                             <input type="text" value={ability.name} onChange={(e) => updateAbility(ability.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white" />
@@ -2396,35 +2311,12 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                             <div className="flex items-center gap-2">
                                 <IconUpload icon={passive.icon} onUpload={(url) => updatePassive(passive.id, 'icon', url)} size="sm" />
-                                {passive.icon && (
-                                    <div className="flex items-center gap-1">
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="2"
-                                            step="0.1"
-                                            value={passive.iconScale || 1}
-                                            onChange={(e) => updatePassive(passive.id, 'iconScale', parseFloat(e.target.value))}
-                                            className="w-16 h-4"
-                                            title={`Scale: ${passive.iconScale || 1}x`}
-                                        />
-                                        <span className="text-[10px] text-gray-500 w-6">{passive.iconScale || 1}x</span>
-                                        <label className="flex items-center gap-1 ml-2" title="Icon breaks out of container">
-                                            <input
-                                                type="checkbox"
-                                                checked={passive.iconBreakout || false}
-                                                onChange={(e) => updatePassive(passive.id, 'iconBreakout', e.target.checked)}
-                                                className="w-3 h-3"
-                                            />
-                                            <span className="text-[9px] text-gray-500">Breakout</span>
-                                        </label>
-                                    </div>
-                                )}
                                 <button onClick={() => removePassive(passive.id)} className="text-red-500 hover:text-red-400">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
+                        <IconSizeControls icon={passive.icon} scale={passive.iconScale} breakout={passive.iconBreakout} flip={passive.iconFlip} onChange={(field, value) => updatePassive(passive.id, field, value)} />
                         <IconPositionControls icon={passive.icon} offset={passive.iconOffset} onChange={(iconOffset) => updatePassive(passive.id, 'iconOffset', iconOffset)} />
                         <input type="text" value={passive.name} onChange={(e) => updatePassive(passive.id, 'name', e.target.value)} placeholder="Name" className="w-full bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white mb-2" />
                         <ColoredTextarea value={passive.description} onChange={(val) => updatePassive(passive.id, 'description', val)} placeholder="Description" rows={2} />
@@ -2548,9 +2440,13 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             {page.portraitImage && (
                                 <div className="flex items-start gap-2">
                                     <div className="w-16 h-16 rounded border border-marvel-border overflow-hidden flex-shrink-0">
-                                        <img src={page.portraitImage} alt="Portrait" className="w-full h-full object-cover" />
+                                        <img src={page.portraitImage} alt="Portrait" className="w-full h-full object-cover" style={isPortraitFlipped(heroData, page) ? { transform: 'scaleX(-1)' } : undefined} />
                                     </div>
                                     <RemoveBackgroundButton image={page.portraitImage} kind="photo" />
+                                    <FlipButton
+                                        flipped={isPortraitFlipped(heroData, page)}
+                                        onChange={(flip) => updatePagePortraitSettings(page.id, { ...(page.portraitSettings || heroData.portraitSettings), flip })}
+                                    />
                                 </div>
                             )}
                             <p className="text-[10px] text-gray-500 mt-1">Use a different portrait for this page (e.g., Cloak vs Dagger)</p>
@@ -2722,7 +2618,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             ))}
                                         </select>
                                     </div>
-                                    <IconSizeControls icon={page.ultimate.icon} scale={page.ultimate.iconScale} breakout={page.ultimate.iconBreakout} onChange={(field, value) => updatePageUltimate(page.id, field, value)} />
+                                    <IconSizeControls icon={page.ultimate.icon} scale={page.ultimate.iconScale} breakout={page.ultimate.iconBreakout} flip={page.ultimate.iconFlip} onChange={(field, value) => updatePageUltimate(page.id, field, value)} />
                                     <IconPositionControls icon={page.ultimate.icon} offset={page.ultimate.iconOffset} onChange={(iconOffset) => updatePageUltimate(page.id, 'iconOffset', iconOffset)} />
                                     <ColoredTextarea
                                         value={page.ultimate.description}
@@ -2770,7 +2666,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                 <span className="text-[10px] text-gray-400">Passive</span>
                                             </label>
                                         </div>
-                                        <IconSizeControls icon={ability.icon} scale={ability.iconScale} breakout={ability.iconBreakout} onChange={(field, value) => updatePageAbility(page.id, ability.id, field, value)} />
+                                        <IconSizeControls icon={ability.icon} scale={ability.iconScale} breakout={ability.iconBreakout} flip={ability.iconFlip} onChange={(field, value) => updatePageAbility(page.id, ability.id, field, value)} />
                                         <IconPositionControls icon={ability.icon} offset={ability.iconOffset} onChange={(iconOffset) => updatePageAbility(page.id, ability.id, 'iconOffset', iconOffset)} />
                                         <ColoredTextarea value={ability.description} onChange={(val) => updatePageAbility(page.id, ability.id, 'description', val)} placeholder="Description" rows={2} />
                                     </div>
@@ -2884,7 +2780,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <IconSizeControls icon={(block as AbilityBlock).ability.icon} scale={(block as AbilityBlock).ability.iconScale} breakout={(block as AbilityBlock).ability.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
+                                                <IconSizeControls icon={(block as AbilityBlock).ability.icon} scale={(block as AbilityBlock).ability.iconScale} breakout={(block as AbilityBlock).ability.iconBreakout} flip={(block as AbilityBlock).ability.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
                                                 <IconPositionControls icon={(block as AbilityBlock).ability.icon} offset={(block as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AbilityBlock).ability.description} 
@@ -2914,7 +2810,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                         <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as AttackBlock).attack.hotkey} hotkeyConsole={(block as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
                                                     </div>
                                                 </div>
-                                                <IconSizeControls icon={(block as AttackBlock).attack.icon} scale={(block as AttackBlock).attack.iconScale} breakout={(block as AttackBlock).attack.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} />
+                                                <IconSizeControls icon={(block as AttackBlock).attack.icon} scale={(block as AttackBlock).attack.iconScale} breakout={(block as AttackBlock).attack.iconBreakout} flip={(block as AttackBlock).attack.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} />
                                                 <IconPositionControls icon={(block as AttackBlock).attack.icon} offset={(block as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as AttackBlock).attack.description} 
@@ -2964,7 +2860,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <IconSizeControls icon={(block as TeamUpBlock).teamUp.icon} scale={(block as TeamUpBlock).teamUp.iconScale} breakout={(block as TeamUpBlock).teamUp.iconBreakout} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
+                                                <IconSizeControls icon={(block as TeamUpBlock).teamUp.icon} scale={(block as TeamUpBlock).teamUp.iconScale} breakout={(block as TeamUpBlock).teamUp.iconBreakout} flip={(block as TeamUpBlock).teamUp.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
                                                 <IconPositionControls icon={(block as TeamUpBlock).teamUp.icon} offset={(block as TeamUpBlock).teamUp.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, iconOffset } })} />
                                                 <ColoredTextarea 
                                                     value={(block as TeamUpBlock).teamUp.description} 
@@ -2976,6 +2872,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                     teamUp={(block as TeamUpBlock).teamUp}
                                                     heroImage={page.portraitImage || heroData.portraitImage}
                                                     heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                                                    heroFlip={isPortraitFlipped(heroData, page)}
                                                     onUpdate={(updates) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, ...updates } })}
                                                 />
                                             </div>
@@ -3024,29 +2921,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                 size="sm" 
                                                             />
                                                         </div>
-                                                        <div className="flex items-center gap-1 mb-2">
-                                                            <span className="text-[9px] text-gray-500">Icon Size:</span>
-                                                            <input
-                                                                type="range"
-                                                                min="0.5"
-                                                                max="1.5"
-                                                                step="0.1"
-                                                                value={column.iconScale || 1}
-                                                                onChange={(e) => updateColumn(page.id, block.id, column.id, { iconScale: parseFloat(e.target.value) })}
-                                                                className="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
-                                                            />
-                                                            <span className="text-[9px] text-marvel-yellow w-6">{column.iconScale || 1}</span>
-                                                            <label className="flex items-center gap-1 ml-1" title="Icon breaks out of container">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={column.iconBreakout || false}
-                                                                    onChange={(e) => updateColumn(page.id, block.id, column.id, { iconBreakout: e.target.checked })}
-                                                                    className="w-2 h-2"
-                                                                />
-                                                                <span className="text-[8px] text-gray-500">Breakout</span>
-                                                            </label>
-                                                        </div>
                                                         
+                                                        <IconSizeControls icon={column.icon} scale={column.iconScale} breakout={column.iconBreakout} flip={column.iconFlip} onChange={(field, value) => updateColumn(page.id, block.id, column.id, { [field]: value })} />
                                                         <IconPositionControls icon={column.icon} offset={column.iconOffset} onChange={(iconOffset) => updateColumn(page.id, block.id, column.id, { iconOffset })} />
                                                         {/* Add block to column */}
                                                         <div className="flex flex-wrap gap-1 mb-2">
@@ -3092,28 +2968,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                                 className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
                                                                             />
                                                                         </div>
-                                                                        <div className="flex items-center gap-1">
-                                                                            <span className="text-[9px] text-gray-500">Size:</span>
-                                                                            <input
-                                                                                type="range"
-                                                                                min="0.5"
-                                                                                max="1.5"
-                                                                                step="0.1"
-                                                                                value={(colBlock as AbilityBlock).ability.iconScale || 1}
-                                                                                onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconScale: parseFloat(e.target.value) } })}
-                                                                                className="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
-                                                                            />
-                                                                            <span className="text-[9px] text-marvel-yellow w-6">{(colBlock as AbilityBlock).ability.iconScale || 1}</span>
-                                                                            <label className="flex items-center gap-1 ml-1" title="Icon breaks out of container">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    checked={(colBlock as AbilityBlock).ability.iconBreakout || false}
-                                                                                    onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconBreakout: e.target.checked } })}
-                                                                                    className="w-2 h-2"
-                                                                                />
-                                                                                <span className="text-[8px] text-gray-500">Breakout</span>
-                                                                            </label>
-                                                                        </div>
+                                                                        <IconSizeControls icon={(colBlock as AbilityBlock).ability.icon} scale={(colBlock as AbilityBlock).ability.iconScale} breakout={(colBlock as AbilityBlock).ability.iconBreakout} flip={(colBlock as AbilityBlock).ability.iconFlip} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
                                                                         <IconPositionControls icon={(colBlock as AbilityBlock).ability.icon} offset={(colBlock as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconOffset } })} />
                                                                         <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AbilityBlock).ability.hotkey} hotkeyConsole={(colBlock as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
                                                                         <AutoGrowTextarea
@@ -3141,28 +2996,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                                 className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
                                                                             />
                                                                         </div>
-                                                                        <div className="flex items-center gap-1">
-                                                                            <span className="text-[9px] text-gray-500">Size:</span>
-                                                                            <input
-                                                                                type="range"
-                                                                                min="0.5"
-                                                                                max="1.5"
-                                                                                step="0.1"
-                                                                                value={(colBlock as AttackBlock).attack.iconScale || 1}
-                                                                                onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconScale: parseFloat(e.target.value) } })}
-                                                                                className="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
-                                                                            />
-                                                                            <span className="text-[9px] text-marvel-yellow w-6">{(colBlock as AttackBlock).attack.iconScale || 1}</span>
-                                                                            <label className="flex items-center gap-1 ml-1" title="Icon breaks out of container">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    checked={(colBlock as AttackBlock).attack.iconBreakout || false}
-                                                                                    onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconBreakout: e.target.checked } })}
-                                                                                    className="w-2 h-2"
-                                                                                />
-                                                                                <span className="text-[8px] text-gray-500">Breakout</span>
-                                                                            </label>
-                                                                        </div>
+                                                                        <IconSizeControls icon={(colBlock as AttackBlock).attack.icon} scale={(colBlock as AttackBlock).attack.iconScale} breakout={(colBlock as AttackBlock).attack.iconBreakout} flip={(colBlock as AttackBlock).attack.iconFlip} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} />
                                                                         <IconPositionControls icon={(colBlock as AttackBlock).attack.icon} offset={(colBlock as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconOffset } })} />
                                                                         <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AttackBlock).attack.hotkey} hotkeyConsole={(colBlock as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
                                                                         <AutoGrowTextarea
@@ -3189,7 +3023,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                                     className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
                                                                                 />
                                                                             </div>
-                                                                            <IconSizeControls icon={teamUp.icon} scale={teamUp.iconScale} breakout={teamUp.iconBreakout} onChange={(field, value) => patch({ [field]: value })} />
+                                                                            <IconSizeControls icon={teamUp.icon} scale={teamUp.iconScale} breakout={teamUp.iconBreakout} flip={teamUp.iconFlip} onChange={(field, value) => patch({ [field]: value })} />
                                                                             <IconPositionControls icon={teamUp.icon} offset={teamUp.iconOffset} onChange={(iconOffset) => patch({ iconOffset })} />
                                                                             <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={teamUp.hotkey} hotkeyConsole={teamUp.hotkeyConsole} onChange={(field, value) => patch({ [field]: value })} />
                                                                             <div className="flex gap-3">
@@ -3213,6 +3047,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                                 teamUp={teamUp}
                                                                                 heroImage={page.portraitImage || heroData.portraitImage}
                                                                                 heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                                                                                heroFlip={isPortraitFlipped(heroData, page)}
                                                                                 onUpdate={patch}
                                                                             />
                                                                         </div>
@@ -3249,6 +3084,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                 <ImageCropEditor
                     imageUrl={heroData.portraitImage}
                     initialCrop={heroData.portraitSettings?.crop || getDefaultCropBounds()}
+                    flip={isPortraitFlipped(heroData)}
                     onApply={handleCropApply}
                     onCancel={() => setShowCropEditor(false)}
                 />

@@ -10,6 +10,7 @@ interface TeamUpHeroesEditorProps {
     teamUp: TeamUpAbility;
     heroImage?: string; // Portrait used unless the team-up has its own character image
     heroCrop?: CropBounds;
+    heroFlip?: boolean;
     onUpdate: (updates: Partial<TeamUpAbility>) => void;
 }
 
@@ -83,12 +84,13 @@ const CharacterPreview: React.FC<{ image?: string; crop: CropBounds }> = ({ imag
 };
 
 // Anchor, character image and partner pickers for a team-up. Used on the main page and in page blocks.
-const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroImage, heroCrop, onUpdate }) => {
+const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroImage, heroCrop, heroFlip, onUpdate }) => {
     const [isCropping, setIsCropping] = useState(false);
 
     const usesCustomImage = Boolean(teamUp.characterImageUseCustom && teamUp.characterImage);
     const characterImage = usesCustomImage ? teamUp.characterImage : heroImage;
     const crop = teamUp.characterImageCrop || (usesCustomImage ? undefined : heroCrop) || getDefaultCropBounds();
+    const flip = !usesCustomImage && heroFlip;
     const partnerIcons = teamUp.partnerIcons || [];
 
     const addPartner = (icon: string) => onUpdate({ partnerIcons: [...partnerIcons, icon] });
@@ -146,7 +148,7 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                         )}
                     </div>
                     <div className="flex items-start gap-3">
-                        <div className="w-12 h-12 flex-shrink-0 rounded overflow-hidden border-2 border-blue-500 bg-marvel-dark relative">
+                        <div className="w-12 h-12 flex-shrink-0 rounded overflow-hidden border-2 border-blue-500 bg-marvel-dark relative" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
                             <CharacterPreview image={characterImage} crop={crop} />
                         </div>
 
@@ -233,6 +235,7 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                 <ImageCropEditor
                     imageUrl={characterImage}
                     initialCrop={crop}
+                    flip={flip}
                     onApply={(characterImageCrop) => {
                         onUpdate({ characterImageCrop });
                         setIsCropping(false);

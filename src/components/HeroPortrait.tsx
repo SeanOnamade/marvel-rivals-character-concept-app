@@ -11,10 +11,11 @@ interface HeroPortraitProps {
     imageUrl?: string;
     onImageUpload: (file: File) => void;
     crop?: CropBounds;
+    flip?: boolean;
     edgeFade?: number; // 0-100, percentage of edge fade
 }
 
-const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, crop, edgeFade = 0 }) => {
+const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, crop, flip, edgeFade = 0 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isDragging, setIsDragging] = useState(false);
 
@@ -95,7 +96,7 @@ const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, cr
         : undefined;
 
     return (
-        <div className="relative w-full h-full overflow-hidden">
+        <div className="relative w-full h-full overflow-hidden" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
             {/* Tall rectangular portrait area with edge fade */}
             <div
                 className={`w-full h-full cursor-pointer transition-all ${
