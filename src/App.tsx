@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { ExternalLink, Loader2, Undo2, Redo2, Eye, ChevronUp, ZoomIn, ZoomOut, Columns } from 'lucide-react';
 import { getDefaultHeroData, getDefaultDisplaySettings, HeroData, DisplaySettings } from './types';
 import { loadSession, saveSession, SessionState } from './session';
 import { openInNewTab, preloadPresetImages } from './utils';
 import { useHistory } from './hooks/useHistory';
-import FormEditor from './components/FormEditor';
+import FormEditor, { FormEditorHandle } from './components/FormEditor';
 import AbilityPageRenderer from './components/AbilityPageRenderer';
 import ExportButton from './components/ExportButton';
 import SaveTemplateButton from './components/SaveTemplateButton';
@@ -22,6 +23,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
     const { 
         state: appState, 
         setState: setAppState, 
+        amendState: amendAppState,
         undo, 
         redo, 
         canUndo, 
@@ -93,6 +95,8 @@ function Editor({ initialState, wasRestored }: EditorProps) {
     const [previewScale, setPreviewScale] = useState(75); // Default 75%
     const [isMobileView, setIsMobileView] = useState(false); // Track if we're on mobile
     const rendererRef = useRef<HTMLDivElement>(null);
+    const editorRef = useRef<FormEditorHandle>(null);
+    const [exportPage, setExportPage] = useState<number | null>(null); // Page being captured during an export
     
     // "Both" mode pinned preview - pinch/zoom/pan state
     const [pinnedScale, setPinnedScale] = useState(0.24); // Default 24%
@@ -238,11 +242,24 @@ function Editor({ initialState, wasRestored }: EditorProps) {
         reader.readAsDataURL(file);
     };
 
-    const handlePageChange = (page: number) => {
-        setDisplaySettings({
-            ...displaySettings,
-            currentPage: page,
-        });
+    // The saved page can point past the end after a page is deleted
+    const pageCount = 1 + (heroData.additionalPages?.length ?? 0);
+    const currentPage = Math.min(displaySettings.currentPage || 0, pageCount - 1);
+    const previewSettings = { ...displaySettings, currentPage: exportPage ?? currentPage };
+
+    // Changing page isn't an edit, so it doesn't get its own undo step
+    const handlePageChange = useCallback((page: number) => {
+        amendAppState((prev) => prev.displaySettings.currentPage === page
+            ? prev
+            : { ...prev, displaySettings: { ...prev.displaySettings, currentPage: page } });
+    }, [amendAppState]);
+
+    // Clicking something in the preview opens its fields in the editor
+    const handleEditItem = (id: string) => {
+        if (mobileTab === 'preview') {
+            flushSync(() => setMobileTab('both')); // The editor is hidden on phones in preview-only mode
+        }
+        editorRef.current?.editItem(currentPage, id);
     };
 
     return (
@@ -347,7 +364,10 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                         {/* Export Button */}
                         <ExportButton
                             targetRef={rendererRef}
-                            filename={`${heroData.name.toLowerCase().replace(/\s+/g, '-')}-ability-page.png`}
+                            baseFilename={heroData.name.toLowerCase().replace(/\s+/g, '-')}
+                            pageCount={pageCount}
+                            currentPage={currentPage}
+                            onShowPage={(page) => flushSync(() => setExportPage(page))}
                             onExportStateChange={setIsExporting}
                         />
                         
@@ -410,6 +430,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                     mobileTab === 'both' ? 'block h-[calc(100vh-140px-180px)]' : 'hidden md:block'
                 }`}>
                     <FormEditor 
+                        ref={editorRef}
                         heroData={heroData} 
                         onChange={setHeroData}
                         displaySettings={displaySettings}
@@ -418,6 +439,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                         rendererRef={rendererRef}
                         previewScale={previewScale}
                         onPreviewScaleChange={setPreviewScale}
+                        onPageFocus={handlePageChange}
                     />
                 </div>
 
@@ -471,9 +493,10 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                                 <AbilityPageRenderer
                                     ref={(!isMobileView || mobileTab !== 'both') ? rendererRef : undefined}
                                     heroData={heroData}
-                                    displaySettings={displaySettings}
+                                    displaySettings={previewSettings}
                                     onImageUpload={handleImageUpload}
                                     onPageChange={handlePageChange}
+                                    onEditItem={handleEditItem}
                                 />
                             </div>
                         </div>
@@ -517,9 +540,10 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                                 <AbilityPageRenderer
                                     ref={(isMobileView && mobileTab === 'both') ? rendererRef : undefined}
                                     heroData={heroData}
-                                    displaySettings={displaySettings}
+                                    displaySettings={previewSettings}
                                     onImageUpload={handleImageUpload}
                                     onPageChange={handlePageChange}
+                                    onEditItem={handleEditItem}
                                 />
                             </div>
                         </div>

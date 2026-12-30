@@ -18,8 +18,9 @@ const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, cr
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isDragging, setIsDragging] = useState(false);
 
+    // With an image set, a click opens its fields in the editor instead (see AbilityPageRenderer)
     const handleClick = () => {
-        fileInputRef.current?.click();
+        if (!imageUrl) fileInputRef.current?.click();
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

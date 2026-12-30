@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Loader2, Check, AlertCircle, Share2 } from 'lucide-react';
-import { exportToPNG, exportToBlob } from '../utils';
+import { Download, Loader2, Check, AlertCircle, Share2, Files } from 'lucide-react';
+import { downloadBlob, exportToBlob } from '../utils';
 
 interface ExportButtonProps {
     targetRef: React.RefObject<HTMLDivElement | null>;
-    filename: string;
+    /** File name without the page number or extension */
+    baseFilename: string;
+    pageCount: number;
+    currentPage: number;
+    /** Shows a page in the preview so it can be captured. null goes back to the user's page. */
+    onShowPage: (page: number | null) => void;
     onExportStateChange?: (isExporting: boolean) => void;
 }
+
+// Browsers can drop downloads that start too close together
+const DOWNLOAD_GAP_MS = 300;
 
 // Check if Web Share API with file sharing is available
 const canShare = (): boolean => {
@@ -21,7 +29,10 @@ const getInitialMobile = () => {
     return window.innerWidth < 768;
 };
 
-const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, filename, onExportStateChange }) => {
+const waitForImages = (element: HTMLElement) =>
+    Promise.all([...element.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined)));
+
+const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, baseFilename, pageCount, currentPage, onShowPage, onExportStateChange }) => {
     const [isExporting, setIsExporting] = useState(false);
     const [exportStatus, setExportStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [error, setError] = useState<string | null>(null);
@@ -36,61 +47,40 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, filename, onExpo
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    const handleShare = async () => {
-        if (!targetRef.current) return;
+    const getFilename = (page: number) =>
+        pageCount > 1 ? `${baseFilename}-page-${page + 1}.png` : `${baseFilename}-ability-page.png`;
 
-        setIsExporting(true);
-        setExportStatus('idle');
-        setError(null);
-        onExportStateChange?.(true);
+    const capturePages = async (canvas: HTMLElement, pages: number[]): Promise<File[]> => {
+        const files: File[] = [];
+        for (const page of pages) {
+            onShowPage(page);
+            await waitForImages(canvas);
+            const blob = await exportToBlob(canvas);
+            files.push(new File([blob], getFilename(page), { type: 'image/png' }));
+        }
+        return files;
+    };
 
+    // Returns false if sharing isn't possible, so the files can be downloaded instead
+    const shareFiles = async (files: File[]): Promise<'shared' | 'cancelled' | false> => {
+        if (!isMobile || !canShare() || !navigator.canShare({ files })) return false;
         try {
-            // Generate blob for sharing
-            const blob = await exportToBlob(targetRef.current);
-            const file = new File([blob], filename, { type: 'image/png' });
-
-            // Check if we can share this file
-            if (canShare() && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: 'Marvel Rivals Ability Page',
-                });
-                setExportStatus('success');
-            } else {
-                // Fallback to download
-                await exportToPNG(targetRef.current, filename);
-                setExportStatus('success');
-            }
-            setTimeout(() => setExportStatus('idle'), 2000);
+            await navigator.share({ files, title: 'Marvel Rivals Ability Page' });
+            return 'shared';
         } catch (err) {
-            // User cancelled share or error occurred
-            if ((err as Error).name === 'AbortError') {
-                // User cancelled - not an error
-                setExportStatus('idle');
-            } else {
-                // Try fallback download
-                try {
-                    await exportToPNG(targetRef.current, filename);
-                    setExportStatus('success');
-                    setTimeout(() => setExportStatus('idle'), 2000);
-                } catch {
-                    setExportStatus('error');
-                    setError('Failed to export image. Please try again.');
-                    console.error(err);
-                }
-            }
-        } finally {
-            setIsExporting(false);
-            onExportStateChange?.(false);
+            if ((err as Error).name === 'AbortError') return 'cancelled';
+            console.error('Share failed, downloading instead:', err);
+            return false;
         }
     };
 
-    const handleExport = async () => {
-        if (!targetRef.current) return;
-
-        // On mobile, try to use share API first
-        if (isMobile && canShare()) {
-            return handleShare();
+    const exportPages = async (pages: number[]) => {
+        const canvas = targetRef.current;
+        // The preview is what gets captured, so it has to be on screen
+        if (!canvas || canvas.offsetWidth === 0) {
+            setExportStatus('error');
+            setError('Show the preview first, then export.');
+            return;
         }
 
         setIsExporting(true);
@@ -99,7 +89,15 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, filename, onExpo
         onExportStateChange?.(true);
 
         try {
-            await exportToPNG(targetRef.current, filename);
+            const files = await capturePages(canvas, pages);
+            const shareResult = await shareFiles(files);
+            if (shareResult === 'cancelled') return;
+            if (!shareResult) {
+                for (const [index, file] of files.entries()) {
+                    if (index > 0) await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_GAP_MS));
+                    downloadBlob(file, file.name);
+                }
+            }
             setExportStatus('success');
             // Reset success state after 2 seconds
             setTimeout(() => setExportStatus('idle'), 2000);
@@ -108,6 +106,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, filename, onExpo
             setError('Failed to export image. Please try again.');
             console.error(err);
         } finally {
+            onShowPage(null);
             setIsExporting(false);
             onExportStateChange?.(false);
         }
@@ -165,13 +164,27 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, filename, onExpo
 
     return (
         <div>
-            <button
-                onClick={handleExport}
-                disabled={isExporting}
-                className={getButtonClasses()}
-            >
-                {getButtonContent()}
-            </button>
+            <div className="flex items-center gap-2">
+                <button
+                    onClick={() => exportPages([currentPage])}
+                    disabled={isExporting}
+                    title={pageCount > 1 ? `Export page ${currentPage + 1}` : undefined}
+                    className={getButtonClasses()}
+                >
+                    {getButtonContent()}
+                </button>
+                {pageCount > 1 && (
+                    <button
+                        onClick={() => exportPages([...Array(pageCount).keys()])}
+                        disabled={isExporting}
+                        title={`Export all ${pageCount} pages as separate PNGs`}
+                        className="px-3 py-2 sm:px-4 sm:py-3 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-marvel-yellow font-bold uppercase tracking-wider text-sm sm:text-base whitespace-nowrap hover:bg-marvel-yellow/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                        <Files size={18} />
+                        All {pageCount}
+                    </button>
+                )}
+            </div>
             {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
         </div>
     );

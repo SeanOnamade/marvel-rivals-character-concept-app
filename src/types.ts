@@ -172,9 +172,23 @@ export interface ImageBannerSettings {
     foldRotation: number; // Rotation in degrees (-5 to 5, default 0.5)
 }
 
+// Role badge size and position
+export interface RoleBadgeSettings {
+    scale: number; // Scale (0.5 to 3, default 1)
+    offsetX: number; // Horizontal offset (-50 to 50, default 0)
+    offsetY: number; // Vertical offset, positive is up (-50 to 50, default 0)
+}
+
+export const getDefaultRoleBadgeSettings = (): RoleBadgeSettings => ({
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+});
+
 // Display settings
 export interface DisplaySettings {
     showRoleBadge: boolean; // Show role badge on portrait (default: false)
+    roleBadgeSettings?: RoleBadgeSettings; // Role badge size and position
     controlScheme: ControlScheme; // PC or Console controls
     currentPage: number; // Current page index (0 = main page)
     showBackground: boolean; // Show background image instead of black
@@ -216,8 +230,9 @@ export interface HeroInfoSettings {
 export interface HeroLogoSettings {
     offsetX: number; // Horizontal offset (-50 to 50, default 0)
     offsetY: number; // Vertical offset (-50 to 50, default 0)
-    scale: number; // Scale (0.5 to 2, default 1)
+    scale: number; // Scale (0.3 to 3, default 1)
     crop?: CropBounds; // Optional crop bounds for the logo
+    solidColor?: 'black' | 'white'; // Draw the logo as a solid shape in this color
 }
 
 export const getDefaultHeroLogoSettings = (): HeroLogoSettings => ({

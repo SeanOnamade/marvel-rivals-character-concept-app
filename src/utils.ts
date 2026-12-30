@@ -44,65 +44,17 @@ export const preloadPresetImages = (): void => {
     });
 };
 
-export const exportToPNG = async (element: HTMLElement, filename: string): Promise<void> => {
-    try {
-        // Find the scale wrapper (parent element with transform)
-        const scaleWrapper = element.parentElement;
-        let originalTransform = '';
-        
-        if (scaleWrapper) {
-            originalTransform = scaleWrapper.style.transform;
-            scaleWrapper.style.transform = 'none';
-        }
-
-        // Hide elements with 'no-export' class before capture
-        const noExportElements = element.querySelectorAll('.no-export');
-        noExportElements.forEach((el) => {
-            (el as HTMLElement).style.visibility = 'hidden';
-        });
-
-        // Show elements with 'export-only' class (like watermark)
-        const exportOnlyElements = element.querySelectorAll('.export-only');
-        exportOnlyElements.forEach((el) => {
-            (el as HTMLElement).style.opacity = '1';
-        });
-
-        // Wait for layout to update
-        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 50)));
-
-        // Export at 3x scale for high resolution (1280x720 -> 3840x2160)
-        const dataUrl = await domToPng(element, {
-            scale: 3,
-            backgroundColor: '#0a0a0a',
-        });
-
-        // Restore transform
-        if (scaleWrapper) {
-            scaleWrapper.style.transform = originalTransform;
-        }
-
-        // Restore visibility
-        noExportElements.forEach((el) => {
-            (el as HTMLElement).style.visibility = '';
-        });
-
-        // Hide export-only elements again
-        exportOnlyElements.forEach((el) => {
-            (el as HTMLElement).style.opacity = '0';
-        });
-
-        // Download the file
-        const link = document.createElement('a');
-        link.download = filename;
-        link.href = dataUrl;
-        link.click();
-    } catch (error) {
-        console.error('Error exporting to PNG:', error);
-        throw error;
-    }
+export const downloadBlob = (blob: Blob, filename: string): void => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    link.click();
+    // Give the browser time to start reading the file
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 
-// Export element as a Blob (for Web Share API)
+// Capture an element as a PNG
 export const exportToBlob = async (element: HTMLElement): Promise<Blob> => {
     try {
         // Find the scale wrapper (parent element with transform)
@@ -424,9 +376,11 @@ export const downloadTemplate = async (
         heroData,
         displaySettings: {
             showRoleBadge: displaySettings.showRoleBadge,
+            roleBadgeSettings: displaySettings.roleBadgeSettings,
             controlScheme: displaySettings.controlScheme,
             showBackground: displaySettings.showBackground,
             customBackground: displaySettings.customBackground,
+            flipBackgroundHorizontally: displaySettings.flipBackgroundHorizontally,
             foldSettings: displaySettings.foldSettings,
             useImageBanner: displaySettings.useImageBanner,
             imageBannerSettings: displaySettings.imageBannerSettings,

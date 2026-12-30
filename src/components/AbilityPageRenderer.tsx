@@ -22,6 +22,8 @@ interface AbilityPageRendererProps {
     displaySettings: DisplaySettings;
     onImageUpload: (file: File) => void;
     onPageChange?: (page: number) => void;
+    /** Called with the id of the attack, ability or block that was clicked */
+    onEditItem?: (id: string) => void;
 }
 
 // Helper function to convert hex color to HSL and calculate color adjustments
@@ -641,7 +643,7 @@ const ColumnsBlockRenderer: React.FC<ColumnsBlockRendererProps> = ({ block, rend
             {block.columns.map((column) => (
                 <div key={column.id} className="space-y-4">
                     {column.title && (
-                        <div className="flex items-center gap-3 mb-5" style={column.iconBreakout ? { overflow: 'visible' } : undefined}>
+                        <div data-edit-id={column.id} className="flex items-center gap-3 mb-5" style={column.iconBreakout ? { overflow: 'visible' } : undefined}>
                             {/* Use AbilityIcon for diamond shape with background - only if icon is provided */}
                             {column.icon && (
                                 <AbilityIcon icon={column.icon} iconScale={column.iconScale} size="md" breakout={column.iconBreakout} iconOffset={column.iconOffset} />
@@ -652,7 +654,7 @@ const ColumnsBlockRenderer: React.FC<ColumnsBlockRendererProps> = ({ block, rend
                         </div>
                     )}
                     {column.blocks.map((innerBlock) => (
-                        <div key={innerBlock.id}>
+                        <div key={innerBlock.id} data-edit-id={innerBlock.id}>
                             {renderBlock(innerBlock)}
                         </div>
                     ))}
@@ -663,7 +665,7 @@ const ColumnsBlockRenderer: React.FC<ColumnsBlockRendererProps> = ({ block, rend
 };
 
 const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRendererProps>(
-    ({ heroData, displaySettings, onImageUpload, onPageChange }, ref) => {
+    ({ heroData, displaySettings, onImageUpload, onPageChange, onEditItem }, ref) => {
         const isPC = displaySettings.controlScheme === 'PC';
         const currentPage = displaySettings.currentPage || 0;
         
@@ -740,7 +742,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
 
                         <div className="flex flex-col" style={{ gap: `${displaySettings.abilitySpacing ?? 16}px` }}>
                             {heroData.attacks.map((attack) => (
-                                <div key={attack.id} className="flex gap-4 items-start">
+                                <div key={attack.id} data-edit-id={attack.id} className="flex gap-4 items-start">
                                     <div className="flex flex-col items-center" style={attack.iconBreakout ? { overflow: 'visible' } : undefined}>
                                         <AttackIcon icon={attack.icon} iconScale={attack.iconScale} size="md" breakout={attack.iconBreakout} iconOffset={attack.iconOffset} />
                                         <HotkeyLabel hotkey={getHotkey(attack.hotkey, attack.hotkeyConsole)} />
@@ -770,7 +772,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         ) : (
                             <div className="flex flex-col" style={{ gap: `${displaySettings.abilitySpacing ?? 16}px` }}>
                                 {heroData.teamUpAbilities.map((teamUp) => (
-                                    <div key={teamUp.id} className="flex gap-4 items-start">
+                                    <div key={teamUp.id} data-edit-id={teamUp.id} className="flex gap-4 items-start">
                                         <div className="flex flex-col items-center" style={teamUp.iconBreakout ? { overflow: 'visible' } : undefined}>
                                             <TeamUpIcon icon={teamUp.icon} iconScale={teamUp.iconScale} size="md" breakout={teamUp.iconBreakout} iconOffset={teamUp.iconOffset} />
                                             {teamUp.isPassive ? (
@@ -856,7 +858,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
 
                     <div className="flex flex-col" style={{ gap: `${displaySettings.abilitySpacing ?? 16}px` }}>
                         {/* ULTIMATE */}
-                        <div className="flex gap-4 items-start">
+                        <div data-edit-id="ultimate" className="flex gap-4 items-start">
                             <div className="flex flex-col items-center w-14 flex-shrink-0 overflow-visible">
                                 <div className="relative flex items-center justify-center overflow-visible">
                                     <div className="absolute inset-0 bg-yellow-500/30 blur-lg rounded-full transform scale-150" />
@@ -912,7 +914,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
 
                         {/* Regular Abilities */}
                         {heroData.abilities.map((ability) => (
-                            <div key={ability.id} className="flex gap-4 items-start">
+                            <div key={ability.id} data-edit-id={ability.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center w-14 flex-shrink-0" style={ability.iconBreakout ? { overflow: 'visible' } : undefined}>
                                     <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} />
                                     <HotkeyLabel hotkey={getHotkey(ability.hotkey, ability.hotkeyConsole)} />
@@ -935,7 +937,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
 
                         {/* Passives */}
                         {heroData.passives.map((passive) => (
-                            <div key={passive.id} className="flex gap-4 items-start">
+                            <div key={passive.id} data-edit-id={passive.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center w-14 flex-shrink-0" style={passive.iconBreakout ? { overflow: 'visible' } : undefined}>
                                     <AbilityIcon icon={passive.icon} iconScale={passive.iconScale} size="md" breakout={passive.iconBreakout} iconOffset={passive.iconOffset} />
                                     <HotkeyLabel hotkey="PASSIVE" />
@@ -984,7 +986,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
 
         // Helper to render an ultimate ability (reusable for main page and additional pages)
         const renderUltimate = (ultimate: typeof heroData.ultimate) => (
-            <div className="flex gap-4 items-start">
+            <div data-edit-id="ultimate" className="flex gap-4 items-start">
                 <div className="flex flex-col items-center w-14 flex-shrink-0 overflow-visible">
                     <div className="relative flex items-center justify-center overflow-visible">
                         <div className="absolute inset-0 bg-yellow-500/30 blur-lg rounded-full transform scale-150" />
@@ -1066,7 +1068,8 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     {/* Block content */}
                     <div className={layoutClass} style={{ gap: `${pageAbilitySpacing}px` }}>
                         {page.blocks!.map((block) => (
-                            <div key={block.id}>
+                            // Columns are clickable by the pieces inside them
+                            <div key={block.id} data-edit-id={block.type === 'columns' ? undefined : block.id}>
                                 {renderBlock(block)}
                             </div>
                         ))}
@@ -1092,7 +1095,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     
                     <div className="grid grid-cols-2 gap-6">
                         {page.abilities.map((ability) => (
-                            <div key={ability.id} className="flex gap-4 items-start">
+                            <div key={ability.id} data-edit-id={ability.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center" style={ability.iconBreakout ? { overflow: 'visible' } : undefined}>
                                     <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} />
                                     {ability.isPassive ? (
@@ -1123,6 +1126,10 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
             <div 
                 ref={ref} 
                 data-testid="ability-page-canvas"
+                onClick={(e) => {
+                    const item = (e.target as HTMLElement).closest<HTMLElement>('[data-edit-id]');
+                    if (item?.dataset.editId) onEditItem?.(item.dataset.editId);
+                }}
                 className="relative bg-[#0a0a0a] overflow-hidden"
                 style={{ 
                     fontFamily: "'Matthan Sans', 'Rajdhani', sans-serif",
@@ -1186,7 +1193,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                 <img 
                                     src="/ui/fold-accent.png"
                                     alt=""
-                                    className="absolute h-full z-[15]"
+                                    className="absolute h-full z-[15] pointer-events-none"
                                     style={{
                                         left: `calc(-8% - 10px + ${imgBanner.foldOffsetX}px)`,
                                         top: `${imgBanner.foldOffsetY}px`,
@@ -1238,7 +1245,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                 
                                 {/* Banner fold/edge */}
                                 <div 
-                                    className="absolute z-[15]"
+                                    className="absolute z-[15] pointer-events-none"
                                     style={{
                                         left: '0',
                                         top: '0',
@@ -1275,10 +1282,14 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     
                     // Gradient mask for transparency fade (top-right full, bottom-left faded)
                     // 225deg points toward bottom-left, so gradient goes from top-right to bottom-left
-                    const logoGradientStyle: React.CSSProperties = {
+                    const logoGradientStyle: React.CSSProperties = logoSettings.solidColor ? {} : {
                         maskImage: 'linear-gradient(225deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 85%)',
                         WebkitMaskImage: 'linear-gradient(225deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 85%)',
                     };
+                    
+                    const logoColorStyle: React.CSSProperties = logoSettings.solidColor
+                        ? { filter: logoSettings.solidColor === 'white' ? 'brightness(0) invert(1)' : 'brightness(0)' }
+                        : { opacity: 0.55 };
                     
                     // Calculate crop transform if crop is defined
                     let logoCropStyle: React.CSSProperties | undefined;
@@ -1326,7 +1337,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                     <img 
                                         src={heroData.heroLogo}
                                         alt=""
-                                        style={{ ...logoCropStyle, opacity: 0.55 }}
+                                        style={{ ...logoCropStyle, ...logoColorStyle }}
                                     />
                                 </div>
                             ) : (
@@ -1334,7 +1345,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                     src={heroData.heroLogo}
                                     alt=""
                                     className="w-full h-full object-contain"
-                                    style={{ ...logoGradientStyle, opacity: 0.55 }}
+                                    style={{ ...logoGradientStyle, ...logoColorStyle }}
                                 />
                             )}
                         </div>
@@ -1364,6 +1375,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     
                     return (
                         <div 
+                            data-edit-id={displayPortraitImage ? 'portrait' : undefined}
                             className="absolute top-0 bottom-0 flex items-center justify-center overflow-hidden z-10"
                             style={{
                                 left: '-2%',
@@ -1388,8 +1400,8 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     );
                 })()}
 
-                {/* Content container - z-20, above hero image */}
-                <div className="relative z-20 flex h-full">
+                {/* Content container - z-20, above hero image. Its empty areas let clicks through to the portrait. */}
+                <div className="relative z-20 flex h-full pointer-events-none">
                     {/* LEFT PANEL - Hero Info only (30% width) */}
                     <div className="w-[30%] flex-shrink-0 flex flex-col h-full relative">
                         {/* Info section - overlaying hero image with adjustable position */}
@@ -1402,18 +1414,20 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         >
                             {/* Page indicators */}
                             {heroData.additionalPages && heroData.additionalPages.length > 0 && (
-                                <PageIndicator 
-                                    pages={heroData.additionalPages}
-                                    currentPage={currentPage}
-                                    onPageChange={handlePageChange}
-                                    mainPageIcon={heroData.mainPageIcon}
-                                    mainPageIconCrop={heroData.mainPageIconCrop}
-                                />
+                                <div className="w-fit pointer-events-auto">
+                                    <PageIndicator 
+                                        pages={heroData.additionalPages}
+                                        currentPage={currentPage}
+                                        onPageChange={handlePageChange}
+                                        mainPageIcon={heroData.mainPageIcon}
+                                        mainPageIconCrop={heroData.mainPageIconCrop}
+                                    />
+                                </div>
                             )}
                             
                             {/* Hero Name */}
                             <h1 className="text-5xl font-bold uppercase tracking-wider text-white drop-shadow-lg leading-tight">
-                                {displayHeroName}
+                                <span data-edit-id="name" className="pointer-events-auto">{displayHeroName}</span>
                             </h1>
 
                             {/* Difficulty */}
@@ -1423,13 +1437,16 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                             </div>
                             
                             
-                            {/* Role Badge */}
+                            {/* Role Badge - sized with a transform so the name above it doesn't move */}
                             {displaySettings.showRoleBadge && (
                                 <div className="mt-3">
                                     <img 
                                         src={getRoleIconPath(heroData.role)} 
                                         alt={heroData.role}
-                                        className="w-10 h-10 object-contain"
+                                        className="w-10 h-10 object-contain origin-top-left"
+                                        style={{
+                                            transform: `translate(${displaySettings.roleBadgeSettings?.offsetX ?? 0}px, ${-(displaySettings.roleBadgeSettings?.offsetY ?? 0)}px) scale(${displaySettings.roleBadgeSettings?.scale ?? 1})`,
+                                        }}
                                     />
                                 </div>
                             )}
@@ -1445,7 +1462,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         
                         return (
                             <div 
-                                className="w-[70%] flex p-5 pl-4 pt-24"
+                                className="w-[70%] flex p-5 pl-4 pt-24 pointer-events-auto"
                                 style={{
                                     transform: `translateY(${-contentOffset}px)`,
                                 }}

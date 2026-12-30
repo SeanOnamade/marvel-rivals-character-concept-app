@@ -101,6 +101,25 @@
   transform: rotate(-45deg);
 }
 
+/* Preview items that open their fields in the editor when clicked */
+[data-edit-id] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  [data-edit-id]:hover {
+    outline: 2px solid rgba(244, 196, 48, 0.6);
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+
+  /* The portrait is clipped to the banner, which would cut an outline off */
+  [data-edit-id="portrait"]:hover {
+    outline: none;
+    filter: brightness(1.2);
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

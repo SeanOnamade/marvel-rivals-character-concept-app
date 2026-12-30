@@ -1,17 +1,26 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
-import { loadTemplateFromFile } from '../utils';
-import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Wand2, Loader2, Palette, Swords, FileText, Image } from 'lucide-react';
-import { removeBackground } from '@imgly/background-removal';
+import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
+import { flushSync } from 'react-dom';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId } from '../types';
+import { loadTemplateFromFile, normalizeHeroData } from '../utils';
+import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
+import AutoGrowTextarea from './AutoGrowTextarea';
+import { BackgroundRemovalProvider, RemoveBackgroundButton } from './BackgroundRemoval';
 import ImageCropEditor from './ImageCropEditor';
 import CollapsibleSection from './CollapsibleSection';
 import AbilityIconGallery from './AbilityIconGallery';
 import IconPositionControls from './IconPositionControls';
 import IconSizeControls from './IconSizeControls';
+import MoveButtons from './MoveButtons';
 import TeamUpHeroesEditor from './TeamUpHeroesEditor';
 import SaveTemplateButton from './SaveTemplateButton';
 
+export interface FormEditorHandle {
+    /** Scroll to the fields of an item, or of the hero's "portrait" or "name". Page 0 is the main page. */
+    editItem: (page: number, id: string) => void;
+}
+
 interface FormEditorProps {
+    ref?: React.Ref<FormEditorHandle>;
     heroData: HeroData;
     onChange: (data: HeroData) => void;
     displaySettings: DisplaySettings;
@@ -20,6 +29,8 @@ interface FormEditorProps {
     rendererRef?: React.RefObject<HTMLDivElement | null>;
     previewScale: number;
     onPreviewScaleChange: (scale: number) => void;
+    /** Called with the page whose fields are focused or clicked, so the preview can show it */
+    onPageFocus?: (page: number) => void;
 }
 
 interface IconUploadProps {
@@ -33,7 +44,7 @@ const IconUpload: React.FC<IconUploadProps> = ({ icon, onUpload, size = 'md' }) 
     const sizeClasses = size === 'sm' ? 'w-10 h-10' : 'w-12 h-12';
 
     return (
-        <>
+        <div className="flex flex-col items-center gap-1">
             <button
                 type="button"
                 onClick={() => setGalleryOpen(true)}
@@ -46,6 +57,8 @@ const IconUpload: React.FC<IconUploadProps> = ({ icon, onUpload, size = 'md' }) 
                     <Upload className="w-4 h-4 text-gray-500" />
                 )}
             </button>
+            {/* Gallery icons are already transparent */}
+            {icon?.startsWith('data:') && <RemoveBackgroundButton image={icon} kind="icon" size="xs" />}
             {galleryOpen && (
                 <AbilityIconGallery
                     currentIcon={icon}
@@ -56,7 +69,7 @@ const IconUpload: React.FC<IconUploadProps> = ({ icon, onUpload, size = 'md' }) 
                     onClose={() => setGalleryOpen(false)}
                 />
             )}
-        </>
+        </div>
     );
 };
 
@@ -132,11 +145,11 @@ const ColoredTextarea: React.FC<ColoredTextareaProps> = ({ value, onChange, plac
                 </button>
                 <span className="text-xs text-gray-600 ml-1">(select text, then click)</span>
             </div>
-            <textarea
+            <AutoGrowTextarea
                 ref={textareaRef}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full bg-marvel-dark border border-marvel-border rounded px-3 py-2 text-white text-sm focus:border-marvel-yellow focus:outline-none resize-y min-h-[60px]"
+                className="w-full bg-marvel-dark border border-marvel-border rounded px-3 py-2 text-white text-sm focus:border-marvel-yellow focus:outline-none min-h-[60px]"
                 placeholder={placeholder}
                 rows={rows}
             />
@@ -211,10 +224,14 @@ const BANNER_PRESETS = [
     { name: 'Yellow', color: '#ca8a04' },
 ];
 
+// Compares heroes by content. Ids are random, so the same preset loaded twice has different ones.
+const heroFingerprint = (hero: HeroData): string =>
+    JSON.stringify(normalizeHeroData({ ...hero }), (key, value) => (key === 'id' ? undefined : value));
+
 // Tab type for sidebar navigation
 type EditorTab = 'appearance' | 'moveset' | 'pages';
 
-const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySettings, onDisplaySettingsChange, onBatchChange, rendererRef, previewScale, onPreviewScaleChange }) => {
+const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displaySettings, onDisplaySettingsChange, onBatchChange, rendererRef, previewScale, onPreviewScaleChange, onPageFocus }) => {
     const [activeTab, setActiveTab] = useState<EditorTab>('appearance');
     const [showCropEditor, setShowCropEditor] = useState(false);
     const [showLogoCropEditor, setShowLogoCropEditor] = useState(false); // Logo crop editor
@@ -240,13 +257,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         attacksCount: number;
         thumbnail?: string;
     } | null>(null);
+    const [pendingPreset, setPendingPreset] = useState<{ name: string; heroData: HeroData; displaySettings: DisplaySettings } | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
-    const [isRemovingBackground, setIsRemovingBackground] = useState(false);
-    const [bgRemovalError, setBgRemovalError] = useState<string | null>(null);
-    const [isRemovingLogoBg, setIsRemovingLogoBg] = useState(false);
-    const [logoBgRemovalError, setLogoBgRemovalError] = useState<string | null>(null);
-    const [removingPageBgId, setRemovingPageBgId] = useState<string | null>(null);
-    const [pageBgRemovalError, setPageBgRemovalError] = useState<string | null>(null);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [backgroundsToShow, setBackgroundsToShow] = useState(6);
     const [zoomInputValue, setZoomInputValue] = useState(String(previewScale));
@@ -256,117 +268,29 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         setZoomInputValue(String(previewScale));
     }, [previewScale]);
 
-    // Background removal handler for portrait
-    const handleRemoveBackground = async () => {
-        if (!heroData.portraitImage) return;
-        
-        setIsRemovingBackground(true);
-        setBgRemovalError(null);
-        
-        try {
-            // Convert data URL to blob for processing
-            const response = await fetch(heroData.portraitImage);
-            const blob = await response.blob();
-            
-            // Remove background
-            const resultBlob = await removeBackground(blob, {
-                progress: (key, current, total) => {
-                    console.log(`Background removal: ${key} ${current}/${total}`);
-                }
-            });
-            
-            // Convert result back to data URL
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = reader.result as string;
-                updateField('portraitImage', dataUrl);
-                setIsRemovingBackground(false);
-            };
-            reader.onerror = () => {
-                setBgRemovalError('Failed to process the image');
-                setIsRemovingBackground(false);
-            };
-            reader.readAsDataURL(resultBlob);
-        } catch (error) {
-            console.error('Background removal error:', error);
-            setBgRemovalError('Background removal failed. Try a different image.');
-            setIsRemovingBackground(false);
+    const applyPreset = (newHeroData: HeroData, newDisplaySettings: DisplaySettings) => {
+        if (onBatchChange) {
+            onBatchChange(newHeroData, newDisplaySettings);
+        } else {
+            onChange(newHeroData);
+            onDisplaySettingsChange(newDisplaySettings);
         }
+        setPendingPreset(null);
     };
 
-    // Background removal handler for logo
-    const handleRemoveLogoBg = async () => {
-        if (!heroData.heroLogo) return;
-        
-        setIsRemovingLogoBg(true);
-        setLogoBgRemovalError(null);
-        
-        try {
-            // Convert data URL to blob for processing
-            const response = await fetch(heroData.heroLogo);
-            const blob = await response.blob();
-            
-            // Remove background
-            const resultBlob = await removeBackground(blob, {
-                progress: (key, current, total) => {
-                    console.log(`Logo background removal: ${key} ${current}/${total}`);
-                }
-            });
-            
-            // Convert result back to data URL
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = reader.result as string;
-                updateField('heroLogo', dataUrl);
-                setIsRemovingLogoBg(false);
-            };
-            reader.onerror = () => {
-                setLogoBgRemovalError('Failed to process the image');
-                setIsRemovingLogoBg(false);
-            };
-            reader.readAsDataURL(resultBlob);
-        } catch (error) {
-            console.error('Logo background removal error:', error);
-            setLogoBgRemovalError('Background removal failed. Try a different image.');
-            setIsRemovingLogoBg(false);
-        }
+    // True unless this is still an unedited blank hero or preset
+    const hasOwnWork = () => {
+        if (displaySettings.customBackground?.startsWith('data:')) return true;
+        const current = heroFingerprint(heroData);
+        return ![getDefaultHeroData, ...HERO_PRESETS.map((preset) => preset.getData)]
+            .some((getData) => heroFingerprint(getData()) === current);
     };
 
-    // Background removal handler for page portraits
-    const handleRemovePageBg = async (pageId: string, portraitImage: string) => {
-        if (!portraitImage) return;
-        
-        setRemovingPageBgId(pageId);
-        setPageBgRemovalError(null);
-        
-        try {
-            // Convert data URL to blob for processing
-            const response = await fetch(portraitImage);
-            const blob = await response.blob();
-            
-            // Remove background
-            const resultBlob = await removeBackground(blob, {
-                progress: (key, current, total) => {
-                    console.log(`Page portrait background removal: ${key} ${current}/${total}`);
-                }
-            });
-            
-            // Convert result back to data URL
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = reader.result as string;
-                updatePage(pageId, 'portraitImage', dataUrl);
-                setRemovingPageBgId(null);
-            };
-            reader.onerror = () => {
-                setPageBgRemovalError('Failed to process the image');
-                setRemovingPageBgId(null);
-            };
-            reader.readAsDataURL(resultBlob);
-        } catch (error) {
-            console.error('Page portrait background removal error:', error);
-            setPageBgRemovalError('Background removal failed. Try a different image.');
-            setRemovingPageBgId(null);
+    const loadPreset = (name: string, newHeroData: HeroData, newDisplaySettings: DisplaySettings) => {
+        if (hasOwnWork()) {
+            setPendingPreset({ name, heroData: newHeroData, displaySettings: newDisplaySettings });
+        } else {
+            applyPreset(newHeroData, newDisplaySettings);
         }
     };
 
@@ -476,8 +400,55 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
         };
     }, []);
 
+    // Jump to an item's fields when it is clicked in the preview
+    const [revealed, setRevealed] = useState<{ page: number; id: string } | null>(null);
+    const openSignalFor = (items: { id: string }[]) =>
+        revealed?.page === 0 && items.some((item) => item.id === revealed.id) ? revealed : undefined;
+
+    const additionalPagesRef = useRef(heroData.additionalPages);
+    useEffect(() => {
+        additionalPagesRef.current = heroData.additionalPages;
+    }, [heroData.additionalPages]);
+
+    useImperativeHandle(ref, () => ({
+        editItem: (clickedPage, id) => {
+            let page = clickedPage;
+            let mainTab: EditorTab = 'moveset';
+            if (id === 'portrait' || id === 'name') {
+                // Extra pages show the main portrait and name unless they have their own
+                const extraPage = additionalPagesRef.current?.[clickedPage - 1];
+                if (!(id === 'portrait' ? extraPage?.portraitImage : extraPage?.heroName)) page = 0;
+                mainTab = 'appearance';
+            }
+
+            // The fields have to be on the page before we can scroll to them
+            flushSync(() => {
+                setActiveTab(page === 0 ? mainTab : 'pages');
+                setRevealed({ page, id });
+                if (id === 'portrait' && page === 0) setHeroImageExpanded(true);
+            });
+            const container = scrollContainerRef.current;
+            const scope = page === 0 ? container : container?.querySelector(`[data-editor-page="${page}"]`);
+            const card = scope?.querySelector<HTMLElement>(`[data-editor-id="${CSS.escape(id)}"]`);
+            if (!container || !card) return;
+
+            const top = container.scrollTop + card.getBoundingClientRect().top - container.getBoundingClientRect().top - 16;
+            container.scrollTo({ top, behavior: 'smooth' });
+            card.animate([{ boxShadow: '0 0 0 2px #f4c430' }, { boxShadow: '0 0 0 2px transparent' }], { duration: 1500, easing: 'ease-in' });
+            // On touch screens focusing would pop up the keyboard over the preview
+            if (window.matchMedia('(pointer: fine)').matches) {
+                card.querySelector<HTMLElement>('input[type="text"], textarea')?.focus({ preventScroll: true });
+            }
+        },
+    }), []);
+
     const updateField = <K extends keyof HeroData>(field: K, value: HeroData[K]) => {
         onChange({ ...heroData, [field]: value });
+    };
+
+    const logoSettings: HeroLogoSettings = { ...getDefaultHeroLogoSettings(), ...heroData.heroLogoSettings };
+    const updateLogoSettings = (updates: Partial<HeroLogoSettings>) => {
+        updateField('heroLogoSettings', { ...logoSettings, ...updates });
     };
 
     // Helper to swap array items
@@ -562,6 +533,11 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
 
     const updateDisplaySetting = <K extends keyof DisplaySettings>(field: K, value: DisplaySettings[K]) => {
         onDisplaySettingsChange({ ...displaySettings, [field]: value });
+    };
+
+    const roleBadgeSettings: RoleBadgeSettings = { ...getDefaultRoleBadgeSettings(), ...displaySettings.roleBadgeSettings };
+    const updateRoleBadgeSettings = (updates: Partial<RoleBadgeSettings>) => {
+        updateDisplaySetting('roleBadgeSettings', { ...roleBadgeSettings, ...updates });
     };
 
     // Attack handlers
@@ -984,6 +960,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
     const hotkeyLabel = displaySettings.controlScheme === 'PC' ? 'PC Hotkey' : 'Console Button';
 
     return (
+        <BackgroundRemovalProvider heroData={heroData} onChange={onChange}>
         <div 
             ref={scrollContainerRef}
             className="bg-marvel-metal rounded-lg p-6 h-full overflow-y-auto"
@@ -1048,12 +1025,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 customBackground: undefined,
                                 currentPage: 0, // Reset to first page
                             };
-                            if (onBatchChange) {
-                                onBatchChange(newHeroData, newDisplaySettings);
-                            } else {
-                                onChange(newHeroData);
-                                onDisplaySettingsChange(newDisplaySettings);
-                            }
+                            loadPreset('a blank template', newHeroData, newDisplaySettings);
                         }}
                         className="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm transition-colors"
                     >
@@ -1070,12 +1042,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                     ...presetDisplaySettings,
                                     currentPage: 0, // Reset to first page when loading preset
                                 };
-                                if (onBatchChange) {
-                                    onBatchChange(newHeroData, newDisplaySettings);
-                                } else {
-                                    onChange(newHeroData);
-                                    onDisplaySettingsChange(newDisplaySettings);
-                                }
+                                loadPreset(preset.name, newHeroData, newDisplaySettings);
                             }}
                             className="px-3 py-2 bg-blue-600 hover:bg-blue-500 rounded text-sm transition-colors"
                         >
@@ -1383,8 +1350,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Basic Info */}
-            <CollapsibleSection title="Basic Information" defaultOpen={true} className="mb-6">
-                <div className="mb-4">
+            <CollapsibleSection title="Basic Information" openSignal={openSignalFor([{ id: 'name' }])} defaultOpen={true} className="mb-6">
+                <div data-editor-id="name" className="mb-4 rounded">
                     <label className="block text-sm font-medium mb-2">Hero Name</label>
                     <input
                         type="text"
@@ -1417,6 +1384,56 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         />
                         <span className="text-sm text-gray-400">Show Role Badge on Portrait</span>
                     </label>
+                    {displaySettings.showRoleBadge && (
+                        <div className="space-y-3 mt-3 p-3 bg-marvel-dark/50 rounded border border-marvel-border">
+                            <div>
+                                <label htmlFor="role-badge-scale" className="block text-xs text-gray-400 mb-1">Role Icon Size: {roleBadgeSettings.scale.toFixed(1)}x</label>
+                                <input
+                                    id="role-badge-scale"
+                                    type="range"
+                                    min="0.5"
+                                    max="3"
+                                    step="0.1"
+                                    value={roleBadgeSettings.scale}
+                                    onChange={(e) => updateRoleBadgeSettings({ scale: Number(e.target.value) })}
+                                    className="w-full"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="role-badge-x" className="block text-xs text-gray-400 mb-1">Horizontal: {roleBadgeSettings.offsetX}px</label>
+                                <input
+                                    id="role-badge-x"
+                                    type="range"
+                                    min="-50"
+                                    max="50"
+                                    step="1"
+                                    value={roleBadgeSettings.offsetX}
+                                    onChange={(e) => updateRoleBadgeSettings({ offsetX: Number(e.target.value) })}
+                                    className="w-full"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="role-badge-y" className="block text-xs text-gray-400 mb-1">Vertical: {roleBadgeSettings.offsetY}px</label>
+                                <input
+                                    id="role-badge-y"
+                                    type="range"
+                                    min="-50"
+                                    max="50"
+                                    step="1"
+                                    value={roleBadgeSettings.offsetY}
+                                    onChange={(e) => updateRoleBadgeSettings({ offsetY: Number(e.target.value) })}
+                                    className="w-full"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => updateDisplaySetting('roleBadgeSettings', undefined)}
+                                className="text-xs text-gray-500 hover:text-white transition-colors"
+                            >
+                                Reset to default
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 <div className="mb-4">
@@ -1434,7 +1451,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Portrait & Banner Section */}
-            <CollapsibleSection title="Portrait & Banner" defaultOpen={true} className="mb-6">
+            <CollapsibleSection title="Portrait & Banner" openSignal={openSignalFor([{ id: 'portrait' }])} defaultOpen={true} className="mb-6">
+                <div data-editor-id="portrait" className="rounded">
                 {/* Hero Image Upload - Primary Action */}
                 <div className="mb-4">
                     <label className="block text-sm font-medium mb-2">Hero Portrait Image</label>
@@ -1470,23 +1488,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                             
                             {heroData.portraitImage && (
                                 <>
-                                    <button
-                                        onClick={handleRemoveBackground}
-                                        disabled={isRemovingBackground}
-                                        className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded text-sm hover:bg-purple-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isRemovingBackground ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Wand2 className="w-4 h-4" />
-                                                Remove BG
-                                            </>
-                                        )}
-                                    </button>
+                                    <RemoveBackgroundButton image={heroData.portraitImage} kind="photo" size="md" />
                                     <button
                                         onClick={() => setShowCropEditor(true)}
                                         className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-500 transition-colors"
@@ -1503,9 +1505,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 </>
                             )}
                         </div>
-                        {bgRemovalError && (
-                            <p className="text-xs text-red-400">{bgRemovalError}</p>
-                        )}
                     </div>
                 </div>
 
@@ -1593,6 +1592,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         </button>
                     </div>
                     )}
+                </div>
+
                 </div>
 
                 {/* Hero Name Position - Collapsible */}
@@ -1902,23 +1903,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                             </label>
                             {heroData.heroLogo && (
                                 <>
-                                    <button
-                                        onClick={handleRemoveLogoBg}
-                                        disabled={isRemovingLogoBg}
-                                        className="flex items-center gap-1 px-2 py-1 bg-purple-600 text-white rounded text-xs hover:bg-purple-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isRemovingLogoBg ? (
-                                            <>
-                                                <Loader2 className="w-3 h-3 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Wand2 className="w-3 h-3" />
-                                                Remove BG
-                                            </>
-                                        )}
-                                    </button>
+                                    <RemoveBackgroundButton image={heroData.heroLogo} kind="logo" />
                                     <button
                                         onClick={() => setShowLogoCropEditor(true)}
                                         className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-500 transition-colors"
@@ -1936,72 +1921,79 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                             )}
                         </div>
                     </div>
-                    {logoBgRemovalError && (
-                        <p className="text-xs text-red-400 mt-1">{logoBgRemovalError}</p>
-                    )}
                     <p className="text-xs text-gray-500 mt-1">Appears behind hero in top-left of banner</p>
                     
-                    {/* Logo Position Controls - Collapsible */}
                     {heroData.heroLogo && (
-                        <details className="mt-3 group">
-                            <summary className="text-xs text-marvel-yellow font-bold cursor-pointer hover:text-marvel-accent p-2 bg-marvel-dark rounded border border-marvel-border flex items-center gap-2">
-                                <ChevronRight className="w-3 h-3 transition-transform group-open:rotate-90" />
-                                Logo Position
-                            </summary>
-                            <div className="space-y-3 p-3 bg-marvel-dark rounded-b border border-t-0 border-marvel-border">
-                                <div>
-                                    <label className="text-xs text-gray-400">X: {heroData.heroLogoSettings?.offsetX || 0}px</label>
-                                    <input
-                                        type="range"
-                                        min="-100"
-                                        max="100"
-                                        value={heroData.heroLogoSettings?.offsetX || 0}
-                                        onChange={(e) => updateField('heroLogoSettings', {
-                                            ...heroData.heroLogoSettings,
-                                            offsetX: parseInt(e.target.value),
-                                            offsetY: heroData.heroLogoSettings?.offsetY || 0,
-                                            scale: heroData.heroLogoSettings?.scale || 1,
-                                        })}
-                                        className="w-full"
-                                    />
-                                </div>
-                                
-                                <div>
-                                    <label className="text-xs text-gray-400">Y: {heroData.heroLogoSettings?.offsetY || 0}px</label>
-                                    <input
-                                        type="range"
-                                        min="-100"
-                                        max="100"
-                                        value={heroData.heroLogoSettings?.offsetY || 0}
-                                        onChange={(e) => updateField('heroLogoSettings', {
-                                            ...heroData.heroLogoSettings,
-                                            offsetX: heroData.heroLogoSettings?.offsetX || 0,
-                                            offsetY: parseInt(e.target.value),
-                                            scale: heroData.heroLogoSettings?.scale || 1,
-                                        })}
-                                        className="w-full"
-                                    />
-                                </div>
-                                
-                                <div>
-                                    <label className="text-xs text-gray-400">Scale: {heroData.heroLogoSettings?.scale || 1}x</label>
-                                    <input
-                                        type="range"
-                                        min="0.5"
-                                        max="2"
-                                        step="0.1"
-                                        value={heroData.heroLogoSettings?.scale || 1}
-                                        onChange={(e) => updateField('heroLogoSettings', {
-                                            ...heroData.heroLogoSettings,
-                                            offsetX: heroData.heroLogoSettings?.offsetX || 0,
-                                            offsetY: heroData.heroLogoSettings?.offsetY || 0,
-                                            scale: parseFloat(e.target.value),
-                                        })}
-                                        className="w-full"
-                                    />
-                                </div>
+                        <div className="space-y-3 mt-3">
+                            <div>
+                                <label htmlFor="logo-scale" className="text-xs text-gray-400">Logo Scale: {logoSettings.scale.toFixed(1)}x</label>
+                                <input
+                                    id="logo-scale"
+                                    type="range"
+                                    min="0.3"
+                                    max="3"
+                                    step="0.1"
+                                    value={logoSettings.scale}
+                                    onChange={(e) => updateLogoSettings({ scale: parseFloat(e.target.value) })}
+                                    className="w-full"
+                                />
                             </div>
-                        </details>
+
+                            <div>
+                                <span className="block text-xs text-gray-400 mb-1">Logo Color</span>
+                                <div className="flex gap-2">
+                                    {([['Original', undefined], ['Black', 'black'], ['White', 'white']] as const).map(([label, solidColor]) => (
+                                        <button
+                                            key={label}
+                                            type="button"
+                                            onClick={() => updateLogoSettings({ solidColor })}
+                                            aria-pressed={logoSettings.solidColor === solidColor}
+                                            className={`px-3 py-1 text-xs rounded border ${
+                                                logoSettings.solidColor === solidColor
+                                                    ? 'bg-marvel-yellow text-black border-marvel-yellow'
+                                                    : 'bg-marvel-metal text-white border-marvel-border hover:border-marvel-yellow'
+                                            }`}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                                {logoSettings.solidColor && (
+                                    <p className="text-xs text-gray-500 mt-1">Seeing a solid box? Use Remove BG first.</p>
+                                )}
+                            </div>
+
+                            <details className="group">
+                                <summary className="text-xs text-marvel-yellow font-bold cursor-pointer hover:text-marvel-accent p-2 bg-marvel-dark rounded border border-marvel-border flex items-center gap-2">
+                                    <ChevronRight className="w-3 h-3 transition-transform group-open:rotate-90" />
+                                    Logo Position
+                                </summary>
+                                <div className="space-y-3 p-3 bg-marvel-dark rounded-b border border-t-0 border-marvel-border">
+                                    <div>
+                                        <label className="text-xs text-gray-400">X: {logoSettings.offsetX}px</label>
+                                        <input
+                                            type="range"
+                                            min="-100"
+                                            max="100"
+                                            value={logoSettings.offsetX}
+                                            onChange={(e) => updateLogoSettings({ offsetX: parseInt(e.target.value) })}
+                                            className="w-full"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs text-gray-400">Y: {logoSettings.offsetY}px</label>
+                                        <input
+                                            type="range"
+                                            min="-100"
+                                            max="100"
+                                            value={logoSettings.offsetY}
+                                            onChange={(e) => updateLogoSettings({ offsetY: parseInt(e.target.value) })}
+                                            className="w-full"
+                                        />
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
                     )}
                 </div>
             </CollapsibleSection>
@@ -2010,9 +2002,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
 
             {/* ========== MOVESET TAB ========== */}
             {activeTab === 'moveset' && (
-            <>
+            <div onFocusCapture={() => onPageFocus?.(0)} onClickCapture={() => onPageFocus?.(0)}>
             {/* Attacks */}
-            <CollapsibleSection title="Attacks" defaultOpen={true} className="mb-6">
+            <CollapsibleSection title="Attacks" openSignal={openSignalFor(heroData.attacks)} defaultOpen={true} className="mb-6">
                 <div className="flex justify-end mb-3">
                     <button onClick={addAttack} className="flex items-center gap-1 text-sm text-marvel-yellow hover:text-marvel-accent">
                         <Plus className="w-4 h-4" /> Add
@@ -2029,8 +2021,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         }`}
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDrop={() => handleDrop('attack', index)}
+                        data-editor-id={attack.id}
                     >
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
                             <div className="flex items-center gap-2">
                                 <div 
                                     className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-300 p-1 -m-1"
@@ -2040,6 +2033,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 >
                                     <GripVertical className="w-4 h-4" />
                                 </div>
+                                <MoveButtons label={`Attack ${index + 1}`} index={index} count={heroData.attacks.length} onMove={(to) => reorderAttacks(index, to)} />
                                 <h4 className="text-sm font-bold text-marvel-yellow">Attack {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
@@ -2095,7 +2089,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Team-Up Abilities */}
-            <CollapsibleSection title="Team-Up Abilities" defaultOpen={false} className="mb-6">
+            <CollapsibleSection title="Team-Up Abilities" openSignal={openSignalFor(heroData.teamUpAbilities)} defaultOpen={false} className="mb-6">
                 <div className="flex justify-end mb-3">
                     <button onClick={addTeamUp} className="flex items-center gap-1 text-sm text-marvel-yellow hover:text-marvel-accent">
                         <Plus className="w-4 h-4" /> Add
@@ -2114,8 +2108,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         }`}
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDrop={() => handleDrop('teamup', index)}
+                        data-editor-id={teamUp.id}
                     >
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
                             <div className="flex items-center gap-2">
                                 <div 
                                     className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-300 p-1 -m-1"
@@ -2125,6 +2120,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 >
                                     <GripVertical className="w-4 h-4" />
                                 </div>
+                                <MoveButtons label={`Team-Up ${index + 1}`} index={index} count={heroData.teamUpAbilities.length} onMove={(to) => reorderTeamUps(index, to)} />
                                 <h4 className="text-sm font-bold text-marvel-yellow">Team-Up {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
@@ -2206,7 +2202,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Ultimate */}
-            <CollapsibleSection title="Ultimate (Top of Abilities)" defaultOpen={true} className="mb-6">
+            <CollapsibleSection title="Ultimate (Top of Abilities)" openSignal={openSignalFor([{ id: 'ultimate' }])} defaultOpen={true} className="mb-6">
                 {/* Ultimate Lightning Toggle */}
                 <label className="flex items-center gap-3 cursor-pointer mb-4 p-2 bg-marvel-dark/50 rounded border border-marvel-border">
                     <input
@@ -2218,7 +2214,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     <span className="text-sm text-gray-300">Show Lightning Effect on Ultimate Icon</span>
                 </label>
                 
-                <div className="p-3 bg-marvel-dark rounded border border-marvel-yellow/30">
+                <div data-editor-id="ultimate" className="p-3 bg-marvel-dark rounded border border-marvel-yellow/30">
                     <div className="flex items-center justify-between mb-2">
                         <h4 className="text-sm font-bold text-marvel-yellow">Ultimate</h4>
                         <div className="flex items-center gap-2">
@@ -2267,7 +2263,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Abilities */}
-            <CollapsibleSection title="Abilities" defaultOpen={true} className="mb-6">
+            <CollapsibleSection title="Abilities" openSignal={openSignalFor(heroData.abilities)} defaultOpen={true} className="mb-6">
                 <div className="flex justify-end mb-3">
                     <button onClick={addAbility} className="flex items-center gap-1 text-sm text-marvel-yellow hover:text-marvel-accent">
                         <Plus className="w-4 h-4" /> Add
@@ -2284,8 +2280,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         }`}
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDrop={() => handleDrop('ability', index)}
+                        data-editor-id={ability.id}
                     >
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
                             <div className="flex items-center gap-2">
                                 <div 
                                     className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-300 p-1 -m-1"
@@ -2295,6 +2292,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 >
                                     <GripVertical className="w-4 h-4" />
                                 </div>
+                                <MoveButtons label={`Ability ${index + 1}`} index={index} count={heroData.abilities.length} onMove={(to) => reorderAbilities(index, to)} />
                                 <h4 className="text-sm font-bold text-marvel-yellow">Ability {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
@@ -2349,7 +2347,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Passives */}
-            <CollapsibleSection title="Passives (Bottom of Abilities)" defaultOpen={false} className="mb-6">
+            <CollapsibleSection title="Passives (Bottom of Abilities)" openSignal={openSignalFor(heroData.passives)} defaultOpen={false} className="mb-6">
                 <div className="flex justify-end mb-3">
                     <button onClick={addPassive} className="flex items-center gap-1 text-sm text-marvel-yellow hover:text-marvel-accent">
                         <Plus className="w-4 h-4" /> Add
@@ -2368,8 +2366,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         }`}
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDrop={() => handleDrop('passive', index)}
+                        data-editor-id={passive.id}
                     >
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
                             <div className="flex items-center gap-2">
                                 <div 
                                     className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-300 p-1 -m-1"
@@ -2379,6 +2378,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 >
                                     <GripVertical className="w-4 h-4" />
                                 </div>
+                                <MoveButtons label={`Passive ${index + 1}`} index={index} count={heroData.passives.length} onMove={(to) => reorderPassives(index, to)} />
                                 <h4 className="text-sm font-bold text-marvel-yellow">Passive {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
@@ -2418,7 +2418,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     </div>
                 ))}
             </CollapsibleSection>
-            </>
+            </div>
             )}
 
             {/* ========== PAGES TAB ========== */}
@@ -2448,7 +2448,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
             </CollapsibleSection>
 
             {/* Additional Pages */}
-            <CollapsibleSection title="Additional Pages" defaultOpen={true} className="mb-6">
+            <CollapsibleSection title="Additional Pages" openSignal={revealed && revealed.page > 0 ? revealed : undefined} defaultOpen={true} className="mb-6">
                 <div className="flex justify-end mb-3">
                     <button onClick={addPage} className="flex items-center gap-1 text-sm text-marvel-yellow hover:text-marvel-accent">
                         <Plus className="w-4 h-4" /> Add Page
@@ -2465,7 +2465,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     const isBlockMode = page.blocks !== undefined;
                     
                     return (
-                    <div key={page.id} className="mb-4 p-3 bg-marvel-dark rounded border border-marvel-border">
+                    <div key={page.id} data-editor-page={pageIndex + 1} onFocusCapture={() => onPageFocus?.(pageIndex + 1)} onClickCapture={() => onPageFocus?.(pageIndex + 1)} className="mb-4 p-3 bg-marvel-dark rounded border border-marvel-border">
                         {/* Page Header */}
                         <div className="flex items-center justify-between mb-3">
                             <h4 className="text-sm font-bold text-marvel-yellow">Page {pageIndex + 2}</h4>
@@ -2487,7 +2487,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         />
                         
                         {/* Hero Name Override (for form-switching heroes) */}
-                        <div className="mb-2">
+                        <div data-editor-id="name" className="mb-2 rounded">
                             <label className="text-xs text-gray-400 block mb-1">Hero Name Override (optional)</label>
                             <input
                                 type="text"
@@ -2499,7 +2499,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                         </div>
                         
                         {/* Portrait Image Override (for form-switching heroes) */}
-                        <div className="mb-3 p-2 bg-marvel-metal rounded">
+                        <div data-editor-id="portrait" className="mb-3 p-2 bg-marvel-metal rounded">
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-xs text-gray-400">Portrait Image Override</span>
                                 <div className="flex items-center gap-2">
@@ -2537,27 +2537,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                     <div className="w-16 h-16 rounded border border-marvel-border overflow-hidden flex-shrink-0">
                                         <img src={page.portraitImage} alt="Portrait" className="w-full h-full object-cover" />
                                     </div>
-                                    <button
-                                        onClick={() => handleRemovePageBg(page.id, page.portraitImage!)}
-                                        disabled={removingPageBgId === page.id}
-                                        className="flex items-center gap-1 px-2 py-1 bg-purple-600 text-white rounded text-[10px] hover:bg-purple-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {removingPageBgId === page.id ? (
-                                            <>
-                                                <Loader2 className="w-3 h-3 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Wand2 className="w-3 h-3" />
-                                                Remove BG
-                                            </>
-                                        )}
-                                    </button>
+                                    <RemoveBackgroundButton image={page.portraitImage} kind="photo" />
                                 </div>
-                            )}
-                            {pageBgRemovalError && (
-                                <p className="text-[10px] text-red-400 mt-1">{pageBgRemovalError}</p>
                             )}
                             <p className="text-[10px] text-gray-500 mt-1">Use a different portrait for this page (e.g., Cloak vs Dagger)</p>
                             
@@ -2695,7 +2676,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 </label>
                             </div>
                             {page.ultimate && (
-                                <div className="space-y-1">
+                                <div data-editor-id="ultimate" className="space-y-1">
                                     <div className="flex items-center gap-2">
                                         <input
                                             type="text"
@@ -2751,7 +2732,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 </div>
 
                                 {page.abilities.map((ability, abilityIndex) => (
-                                    <div key={ability.id} className="mb-2 p-2 bg-marvel-metal rounded">
+                                    <div key={ability.id} data-editor-id={ability.id} className="mb-2 p-2 bg-marvel-metal rounded">
                                         <div className="flex items-center justify-between mb-1">
                                             <span className="text-xs text-gray-400">Ability {abilityIndex + 1}</span>
                                             <div className="flex items-center gap-1">
@@ -2807,7 +2788,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                 )}
 
                                 {page.blocks?.map((block, blockIndex) => (
-                                    <div key={block.id} className="mb-2 p-2 bg-marvel-metal rounded border-l-2 border-marvel-yellow">
+                                    <div key={block.id} data-editor-id={block.id} className="mb-2 p-2 bg-marvel-metal rounded border-l-2 border-marvel-yellow">
                                         {/* Block Header */}
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-xs font-bold text-marvel-yellow uppercase">{block.type}</span>
@@ -3014,7 +2995,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                         {block.type === 'columns' && (
                                             <div className="space-y-2">
                                                 {(block as ColumnsBlock).columns.map((column, colIndex) => (
-                                                    <div key={column.id} className="p-2 bg-marvel-dark rounded border border-marvel-border">
+                                                    <div key={column.id} data-editor-id={column.id} className="p-2 bg-marvel-dark rounded border border-marvel-border">
                                                         <div className="flex items-center gap-2 mb-2">
                                                             <span className="text-[10px] text-gray-400">Column {colIndex + 1}</span>
                                                             <input
@@ -3064,7 +3045,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
 
                                                         {/* Column blocks */}
                                                         {column.blocks.map((colBlock) => (
-                                                            <div key={colBlock.id} className="mb-1 p-1 bg-marvel-metal rounded text-xs">
+                                                            <div key={colBlock.id} data-editor-id={colBlock.id} className="mb-1 p-1 bg-marvel-metal rounded text-xs">
                                                                 <div className="flex items-center justify-between mb-1">
                                                                     <span className="text-[10px] text-marvel-yellow">{colBlock.type}</span>
                                                                     <button onClick={() => removeBlockFromColumn(page.id, block.id, column.id, colBlock.id)} className="text-red-500 hover:text-red-400">
@@ -3122,11 +3103,11 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                         </div>
                                                                         <IconPositionControls icon={(colBlock as AbilityBlock).ability.icon} offset={(colBlock as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconOffset } })} />
                                                                         <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AbilityBlock).ability.hotkey} hotkeyConsole={(colBlock as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
-                                                                        <textarea
+                                                                        <AutoGrowTextarea
                                                                             value={(colBlock as AbilityBlock).ability.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, description: e.target.value } })}
                                                                             placeholder="Description"
-                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white resize-none"
+                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
                                                                             rows={2}
                                                                         />
                                                                     </div>
@@ -3171,21 +3152,65 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                                                                         </div>
                                                                         <IconPositionControls icon={(colBlock as AttackBlock).attack.icon} offset={(colBlock as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconOffset } })} />
                                                                         <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AttackBlock).attack.hotkey} hotkeyConsole={(colBlock as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
-                                                                        <textarea
+                                                                        <AutoGrowTextarea
                                                                             value={(colBlock as AttackBlock).attack.description}
                                                                             onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, description: e.target.value } })}
                                                                             placeholder="Description"
-                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white resize-none"
+                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
                                                                             rows={2}
                                                                         />
                                                                     </div>
                                                                 )}
+                                                                {colBlock.type === 'teamup' && (() => {
+                                                                    const teamUp = (colBlock as TeamUpBlock).teamUp;
+                                                                    const patch = (updates: Partial<TeamUpAbility>) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { teamUp: { ...teamUp, ...updates } });
+                                                                    return (
+                                                                        <div className="space-y-0.5">
+                                                                            <div className="flex gap-1 items-start">
+                                                                                <IconUpload icon={teamUp.icon} onUpload={(url) => patch({ icon: url })} size="sm" />
+                                                                                <input
+                                                                                    type="text"
+                                                                                    value={teamUp.name}
+                                                                                    onChange={(e) => patch({ name: e.target.value })}
+                                                                                    placeholder="Name"
+                                                                                    className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
+                                                                                />
+                                                                            </div>
+                                                                            <IconSizeControls icon={teamUp.icon} scale={teamUp.iconScale} breakout={teamUp.iconBreakout} onChange={(field, value) => patch({ [field]: value })} />
+                                                                            <IconPositionControls icon={teamUp.icon} offset={teamUp.iconOffset} onChange={(iconOffset) => patch({ iconOffset })} />
+                                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={teamUp.hotkey} hotkeyConsole={teamUp.hotkeyConsole} onChange={(field, value) => patch({ [field]: value })} />
+                                                                            <div className="flex gap-3">
+                                                                                <label className="flex items-center gap-1 cursor-pointer">
+                                                                                    <input type="checkbox" checked={teamUp.isPassive || false} onChange={(e) => patch({ isPassive: e.target.checked })} className="w-3 h-3" />
+                                                                                    <span className="text-[10px] text-gray-400">Passive</span>
+                                                                                </label>
+                                                                                <label className="flex items-center gap-1 cursor-pointer">
+                                                                                    <input type="checkbox" checked={teamUp.isAnchor !== false} onChange={(e) => patch({ isAnchor: e.target.checked })} className="w-3 h-3" />
+                                                                                    <span className="text-[10px] text-gray-400">Hero is Anchor</span>
+                                                                                </label>
+                                                                            </div>
+                                                                            <AutoGrowTextarea
+                                                                                value={teamUp.description}
+                                                                                onChange={(e) => patch({ description: e.target.value })}
+                                                                                placeholder="Description"
+                                                                                className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
+                                                                                rows={2}
+                                                                            />
+                                                                            <TeamUpHeroesEditor
+                                                                                teamUp={teamUp}
+                                                                                heroImage={page.portraitImage || heroData.portraitImage}
+                                                                                heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                                                                                onUpdate={patch}
+                                                                            />
+                                                                        </div>
+                                                                    );
+                                                                })()}
                                                                 {colBlock.type === 'text' && (
-                                                                    <textarea
+                                                                    <AutoGrowTextarea
                                                                         value={(colBlock as TextBlock).content}
                                                                         onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { content: e.target.value })}
                                                                         placeholder="Text"
-                                                                        className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white resize-none"
+                                                                        className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
                                                                         rows={2}
                                                                     />
                                                                 )}
@@ -3222,13 +3247,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     imageUrl={heroData.heroLogo}
                     initialCrop={heroData.heroLogoSettings?.crop || getDefaultCropBounds()}
                     onApply={(crop) => {
-                        updateField('heroLogoSettings', {
-                            ...heroData.heroLogoSettings,
-                            offsetX: heroData.heroLogoSettings?.offsetX || 0,
-                            offsetY: heroData.heroLogoSettings?.offsetY || 0,
-                            scale: heroData.heroLogoSettings?.scale || 1,
-                            crop,
-                        });
+                        updateLogoSettings({ crop });
                         setShowLogoCropEditor(false);
                     }}
                     onCancel={() => setShowLogoCropEditor(false)}
@@ -3246,6 +3265,40 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                     }}
                     onCancel={() => setShowMainPageIconCrop(false)}
                 />
+            )}
+
+            {/* Preset Load Confirmation Modal */}
+            {pendingPreset && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+                    <div role="dialog" aria-modal="true" aria-labelledby="replace-work-title" className="bg-marvel-metal border border-marvel-border rounded-lg p-6 max-w-lg w-full mx-4 shadow-2xl">
+                        <h3 id="replace-work-title" className="text-xl font-bold text-marvel-yellow mb-4">Replace Your Work?</h3>
+                        <p className="text-sm text-gray-300 mb-6">
+                            Loading {pendingPreset.name} will <span className="text-yellow-400 font-semibold">replace {heroData.name || 'your current hero'}</span>. Save a template first if you want to keep it.
+                        </p>
+                        <div className="flex flex-wrap gap-3 justify-end">
+                            <button
+                                onClick={() => setPendingPreset(null)}
+                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <SaveTemplateButton
+                                heroData={heroData}
+                                displaySettings={displaySettings}
+                                rendererRef={rendererRef}
+                                className="px-4 py-2 border border-marvel-yellow/50 text-marvel-yellow hover:bg-marvel-yellow/10 rounded text-sm"
+                            >
+                                Save Template
+                            </SaveTemplateButton>
+                            <button
+                                onClick={() => applyPreset(pendingPreset.heroData, pendingPreset.displaySettings)}
+                                className="px-4 py-2 bg-red-600 hover:bg-red-500 rounded text-sm font-semibold transition-colors"
+                            >
+                                Replace
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
 
             {/* Template Load Confirmation Modal */}
@@ -3318,6 +3371,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ heroData, onChange, displaySett
                 </div>
             )}
         </div>
+        </BackgroundRemovalProvider>
     );
 };
 

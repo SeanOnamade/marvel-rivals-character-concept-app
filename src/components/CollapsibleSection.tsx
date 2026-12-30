@@ -7,6 +7,8 @@ interface CollapsibleSectionProps {
     defaultOpen?: boolean;
     /** Force open on desktop (md and up) */
     alwaysOpenOnDesktop?: boolean;
+    /** Opens the section whenever this changes to a new object */
+    openSignal?: object;
     className?: string;
 }
 
@@ -21,9 +23,15 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     children,
     defaultOpen = false,
     alwaysOpenOnDesktop = true,
+    openSignal,
     className = '',
 }) => {
     const [isOpen, setIsOpen] = useState(defaultOpen);
+    const [lastOpenSignal, setLastOpenSignal] = useState<object | undefined>(undefined);
+    if (openSignal !== lastOpenSignal) {
+        setLastOpenSignal(openSignal);
+        if (openSignal) setIsOpen(true);
+    }
     const [isDesktop, setIsDesktop] = useState(getInitialDesktop);
 
     // Track resize changes

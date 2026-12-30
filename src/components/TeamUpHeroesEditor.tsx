@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, Crop, Upload } from 'lucide-react';
 import { CropBounds, HERO_ICONS, TeamUpAbility, getDefaultCropBounds } from '../types';
+import { RemoveBackgroundButton } from './BackgroundRemoval';
 import CropClipboardButtons from './CropClipboardButtons';
 import ImageCropEditor from './ImageCropEditor';
 
@@ -181,6 +182,9 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                                         })}
                                     />
                                 </label>
+                                {usesCustomImage && teamUp.characterImage && (
+                                    <RemoveBackgroundButton image={teamUp.characterImage} kind="photo" />
+                                )}
                             </div>
                         </div>
                     </div>
@@ -202,6 +206,11 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                                 >
                                     ×
                                 </button>
+                                {icon.startsWith('data:') && (
+                                    <div className="mt-1">
+                                        <RemoveBackgroundButton image={icon} kind="icon" size="icon" />
+                                    </div>
+                                )}
                             </div>
                         ))}
                         <label className="w-8 h-8 border border-dashed border-gray-600 rounded cursor-pointer flex items-center justify-center hover:border-marvel-yellow transition-colors" title="Upload custom">

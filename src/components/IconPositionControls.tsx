@@ -14,6 +14,8 @@ const IconPositionControls: React.FC<IconPositionControlsProps> = ({ icon, offse
     if (!icon) return null;
 
     const { x, y } = offset ?? { x: 0, y: 0 };
+    // Saved offsets grow downwards, but every vertical slider in the editor moves things up as it grows
+    const up = y === 0 ? 0 : -y;
 
     return (
         <div className="flex items-center gap-2 mb-2 text-[10px] text-gray-500">
@@ -38,12 +40,12 @@ const IconPositionControls: React.FC<IconPositionControlsProps> = ({ icon, offse
                     min={-MAX_OFFSET}
                     max={MAX_OFFSET}
                     step="1"
-                    value={y}
-                    onChange={(e) => onChange({ x, y: Number(e.target.value) })}
+                    value={up}
+                    onChange={(e) => onChange({ x, y: 0 - Number(e.target.value) })}
                     className="flex-1 min-w-0 h-4"
                     aria-label="Icon vertical position"
                 />
-                <span className="w-8 text-right">{y}px</span>
+                <span className="w-8 text-right">{up}px</span>
             </label>
             <button
                 type="button"

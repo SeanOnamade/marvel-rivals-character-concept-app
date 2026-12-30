@@ -9,6 +9,8 @@ interface HistoryState<T> {
 interface UseHistoryReturn<T> {
     state: T;
     setState: (newState: T | ((prev: T) => T)) => void;
+    /** Update the current state without adding an undo step or clearing redo */
+    amendState: (update: (prev: T) => T) => void;
     undo: () => void;
     redo: () => void;
     canUndo: boolean;
@@ -95,6 +97,13 @@ export function useHistory<T>(initialState: T): UseHistoryReturn<T> {
         }, DEBOUNCE_MS);
     }, []);
 
+    const amendState = useCallback((update: (prev: T) => T) => {
+        setHistory((currentHistory) => {
+            const present = update(currentHistory.present);
+            return present === currentHistory.present ? currentHistory : { ...currentHistory, present };
+        });
+    }, []);
+
     const undo = useCallback(() => {
         // Clear any pending debounce when undoing
         if (debounceTimerRef.current) {
@@ -168,6 +177,7 @@ export function useHistory<T>(initialState: T): UseHistoryReturn<T> {
     return {
         state: history.present,
         setState,
+        amendState,
         undo,
         redo,
         canUndo: history.past.length > 0,
