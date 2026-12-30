@@ -8,6 +8,7 @@ import { BackgroundRemovalProvider, RemoveBackgroundButton } from './BackgroundR
 import ImageCropEditor from './ImageCropEditor';
 import CollapsibleSection from './CollapsibleSection';
 import AbilityIconGallery from './AbilityIconGallery';
+import HeroLogoGallery from './HeroLogoGallery';
 import IconPositionControls from './IconPositionControls';
 import IconSizeControls from './IconSizeControls';
 import MoveButtons from './MoveButtons';
@@ -235,6 +236,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     const [activeTab, setActiveTab] = useState<EditorTab>('appearance');
     const [showCropEditor, setShowCropEditor] = useState(false);
     const [showLogoCropEditor, setShowLogoCropEditor] = useState(false); // Logo crop editor
+    const [showLogoGallery, setShowLogoGallery] = useState(false);
     const [showMainPageIconCrop, setShowMainPageIconCrop] = useState(false); // Page 1 icon crop editor
     const [foldExpanded, setFoldExpanded] = useState(false);
     const [heroImageExpanded, setHeroImageExpanded] = useState(false);
@@ -1881,6 +1883,14 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                         )}
                         <div className="flex flex-col gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowLogoGallery(true)}
+                                className="flex items-center gap-2 px-3 py-1.5 bg-marvel-metal border border-marvel-border rounded text-sm hover:border-marvel-yellow transition-colors min-h-[44px]"
+                            >
+                                <Image className="w-4 h-4" />
+                                <span>Choose from Gallery</span>
+                            </button>
                             <label className="flex items-center gap-2 px-3 py-1.5 bg-marvel-metal border border-marvel-border rounded text-sm hover:border-marvel-yellow transition-colors cursor-pointer min-h-[44px]">
                                 <Upload className="w-4 h-4" />
                                 <span>Upload Logo</span>
@@ -1903,7 +1913,10 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </label>
                             {heroData.heroLogo && (
                                 <>
-                                    <RemoveBackgroundButton image={heroData.heroLogo} kind="logo" />
+                                    {/* Built-in logos are already transparent */}
+                                    {heroData.heroLogo.startsWith('data:') && (
+                                        <RemoveBackgroundButton image={heroData.heroLogo} kind="logo" />
+                                    )}
                                     <button
                                         onClick={() => setShowLogoCropEditor(true)}
                                         className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-500 transition-colors"
@@ -1958,7 +1971,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                         </button>
                                     ))}
                                 </div>
-                                {logoSettings.solidColor && (
+                                {logoSettings.solidColor && heroData.heroLogo.startsWith('data:') && (
                                     <p className="text-xs text-gray-500 mt-1">Seeing a solid box? Use Remove BG first.</p>
                                 )}
                             </div>
@@ -3238,6 +3251,18 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     initialCrop={heroData.portraitSettings?.crop || getDefaultCropBounds()}
                     onApply={handleCropApply}
                     onCancel={() => setShowCropEditor(false)}
+                />
+            )}
+
+            {showLogoGallery && (
+                <HeroLogoGallery
+                    currentLogo={heroData.heroLogo}
+                    onSelect={(heroLogo) => {
+                        // A crop made for the previous logo wouldn't fit this one
+                        onChange({ ...heroData, heroLogo, heroLogoSettings: { ...logoSettings, crop: undefined } });
+                        setShowLogoGallery(false);
+                    }}
+                    onClose={() => setShowLogoGallery(false)}
                 />
             )}
 

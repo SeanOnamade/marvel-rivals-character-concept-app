@@ -99,7 +99,7 @@ See your changes instantly as you edit. What you see is exactly what you'll expo
 Switch between keyboard/mouse hotkeys (SHIFT, E, F, Q) and controller buttons (L1, R1, Triangle, L3+R3) with one click.
 
 ### Full Image Control
-Upload hero portraits with precise positioning, scaling, cropping, and edge fade controls. Copy and paste crop values between images. Add hero logos that appear behind your character.
+Upload hero portraits with precise positioning, scaling, cropping, and edge fade controls. Copy and paste crop values between images. Add hero logos that appear behind your character, from the built-in gallery or your own image.
 
 ### AI Background Removal
 Remove backgrounds from uploaded hero portraits and logos with one click using built-in AI-powered background removal. No external tools needed.
@@ -283,6 +283,8 @@ npm run icons:index
 The editor reads `public/icons/index.json`, so new files show up in the ability icon gallery after that command.
 
 Hero ability icons were sourced from [PSYLOCKE.GG](https://psylocke.gg/assets?category=hero-ability-icons), with Deadpool's and Hulk's from [rivalskins.com](https://rivalskins.com/assets/). The list is in `scripts/ability-icon-sources.json`, and `npm run icons:download` fetches any that are missing.
+
+Hero logos were sourced from [rivalskins.com](https://rivalskins.com/assets/hero-logos/), with Gorr's and Dracula's from the [Marvel Rivals Wiki](https://marvelrivals.fandom.com/).
 
 ### Color Scheme
 
