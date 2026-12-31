@@ -12,6 +12,7 @@ import HeroLogoGallery from './HeroLogoGallery';
 import IconPositionControls from './IconPositionControls';
 import IconSizeControls from './IconSizeControls';
 import FlipButton from './FlipButton';
+import DifficultyStars from './DifficultyStars';
 import MoveButtons from './MoveButtons';
 import TeamUpHeroesEditor from './TeamUpHeroesEditor';
 import SaveTemplateButton from './SaveTemplateButton';
@@ -246,6 +247,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     
     // Drag and drop state
     const [draggedItem, setDraggedItem] = useState<{ type: string; index: number } | null>(null);
+    const [pageDropTarget, setPageDropTarget] = useState<{ list: string; index: number } | null>(null); // Extra pages only
     const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
     
     // Template loading
@@ -492,6 +494,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     const handleDragEnd = () => {
         setDraggedItem(null);
         setDragOverIndex(null);
+        setPageDropTarget(null);
         // Clear auto-scroll
         if (scrollIntervalRef.current) {
             clearInterval(scrollIntervalRef.current);
@@ -525,6 +528,37 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         
         handleDragEnd();
     };
+
+    // Extra pages have several lists, some inside others, so each has its own name and ignores drags it can't take
+    const pageDropZone = (list: string, index: number, canDrop: boolean, onDrop: (from: { type: string; index: number }) => void) => ({
+        onDragOver: (e: React.DragEvent) => {
+            // Already handled by an item inside this one
+            if (!canDrop || e.defaultPrevented) return;
+            e.preventDefault();
+            setPageDropTarget((prev) => prev?.list === list && prev.index === index ? prev : { list, index });
+        },
+        onDrop: (e: React.DragEvent) => {
+            if (!canDrop || !draggedItem || e.defaultPrevented) return;
+            e.preventDefault();
+            if (draggedItem.type !== list || draggedItem.index !== index) onDrop(draggedItem);
+            handleDragEnd();
+        },
+    });
+
+    const pageDropClass = (list: string, index: number) =>
+        pageDropTarget?.list === list && pageDropTarget.index === index ? 'outline-2 outline-dashed outline-marvel-yellow' : '';
+
+    const pageDragHandle = (list: string, index: number) => (
+        <div
+            className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-300 p-1 -m-1"
+            draggable
+            onDragStart={() => handleDragStart(list, index)}
+            onDragEnd={handleDragEnd}
+            title="Drag to move"
+        >
+            <GripVertical className="w-4 h-4" />
+        </div>
+    );
 
     const handleCropApply = (crop: CropBounds) => {
         updateField('portraitSettings', {
@@ -819,23 +853,40 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         onChange({ ...heroData, additionalPages: newPages });
     };
 
-    // Move block up/down in page
-    const moveBlock = (pageId: string, blockId: string, direction: 'up' | 'down') => {
-        const newPages = heroData.additionalPages?.map(page => {
-            if (page.id === pageId && page.blocks) {
-                const blocks = [...page.blocks];
-                const index = blocks.findIndex(b => b.id === blockId);
-                if (index === -1) return page;
-                
-                const newIndex = direction === 'up' ? index - 1 : index + 1;
-                if (newIndex < 0 || newIndex >= blocks.length) return page;
-                
-                [blocks[index], blocks[newIndex]] = [blocks[newIndex], blocks[index]];
-                return { ...page, blocks };
-            }
-            return page;
-        }) || [];
-        onChange({ ...heroData, additionalPages: newPages });
+    const patchPage = (pageId: string, update: (page: ContentPage) => ContentPage) => {
+        onChange({ ...heroData, additionalPages: heroData.additionalPages?.map((page) => page.id === pageId ? update(page) : page) || [] });
+    };
+
+    const reorderPageAbilities = (pageId: string, fromIndex: number, toIndex: number) => {
+        patchPage(pageId, (page) => ({ ...page, abilities: swapArrayItems(page.abilities, fromIndex, toIndex) }));
+    };
+
+    const reorderPageBlocks = (pageId: string, fromIndex: number, toIndex: number) => {
+        patchPage(pageId, (page) => ({ ...page, blocks: swapArrayItems(page.blocks || [], fromIndex, toIndex) }));
+    };
+
+    // Swaps within a column, or moves the block into another column on the same page
+    const moveColumnBlock = (pageId: string, fromColumnId: string, fromIndex: number, toColumnId: string, toIndex: number) => {
+        patchPage(pageId, (page) => {
+            const columns = page.blocks?.flatMap((block) => block.type === 'columns' ? block.columns : []) || [];
+            const moved = columns.find((column) => column.id === fromColumnId)?.blocks[fromIndex];
+            if (!moved) return page;
+
+            const updateColumnBlocks = (column: ColumnData): PageBlock[] => {
+                if (fromColumnId === toColumnId) {
+                    return column.id === fromColumnId ? swapArrayItems(column.blocks, fromIndex, toIndex) : column.blocks;
+                }
+                if (column.id === fromColumnId) return column.blocks.filter((_, index) => index !== fromIndex);
+                if (column.id === toColumnId) return [...column.blocks.slice(0, toIndex), moved, ...column.blocks.slice(toIndex)];
+                return column.blocks;
+            };
+            return {
+                ...page,
+                blocks: page.blocks?.map((block) => block.type === 'columns'
+                    ? { ...block, columns: block.columns.map((column) => ({ ...column, blocks: updateColumnBlocks(column) })) }
+                    : block),
+            };
+        });
     };
 
     // Add block to column within a columns block
@@ -1449,7 +1500,10 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                         onChange={(e) => updateField('difficulty', parseInt(e.target.value))}
                         className="w-full"
                     />
-                    <div className="text-center text-marvel-yellow font-bold">{heroData.difficulty} Stars</div>
+                    <div className="flex items-center justify-center gap-3 text-marvel-yellow font-bold">
+                        <DifficultyStars difficulty={heroData.difficulty} onChange={(difficulty) => updateField('difficulty', difficulty)} />
+                        <span>{heroData.difficulty} {heroData.difficulty === 1 ? 'Star' : 'Stars'}</span>
+                    </div>
                 </div>
             </CollapsibleSection>
 
@@ -2368,6 +2422,10 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
                 {heroData.additionalPages?.map((page, pageIndex) => {
                     const isBlockMode = page.blocks !== undefined;
+                    const abilityList = `abilities:${page.id}`;
+                    const blockList = `blocks:${page.id}`;
+                    const columnPrefix = `column:${page.id}:`;
+                    const isDraggingColumnBlock = Boolean(draggedItem?.type.startsWith(columnPrefix));
                     
                     return (
                     <div key={page.id} data-editor-page={pageIndex + 1} onFocusCapture={() => onPageFocus?.(pageIndex + 1)} onClickCapture={() => onPageFocus?.(pageIndex + 1)} className="mb-4 p-3 bg-marvel-dark rounded border border-marvel-border">
@@ -2641,9 +2699,18 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 </div>
 
                                 {page.abilities.map((ability, abilityIndex) => (
-                                    <div key={ability.id} data-editor-id={ability.id} className="mb-2 p-2 bg-marvel-metal rounded">
+                                    <div
+                                        key={ability.id}
+                                        data-editor-id={ability.id}
+                                        className={`mb-2 p-2 bg-marvel-metal rounded ${pageDropClass(abilityList, abilityIndex)}`}
+                                        {...pageDropZone(abilityList, abilityIndex, draggedItem?.type === abilityList, (from) => reorderPageAbilities(page.id, from.index, abilityIndex))}
+                                    >
                                         <div className="flex items-center justify-between mb-1">
-                                            <span className="text-xs text-gray-400">Ability {abilityIndex + 1}</span>
+                                            <div className="flex items-center gap-2">
+                                                {pageDragHandle(abilityList, abilityIndex)}
+                                                <MoveButtons label={`Ability ${abilityIndex + 1}`} index={abilityIndex} count={page.abilities.length} onMove={(to) => reorderPageAbilities(page.id, abilityIndex, to)} />
+                                                <span className="text-xs text-gray-400">Ability {abilityIndex + 1}</span>
+                                            </div>
                                             <div className="flex items-center gap-1">
                                                 <IconUpload icon={ability.icon} onUpload={(url) => updatePageAbility(page.id, ability.id, 'icon', url)} size="sm" />
                                                 {page.abilities.length > 1 && (
@@ -2697,25 +2764,22 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 )}
 
                                 {page.blocks?.map((block, blockIndex) => (
-                                    <div key={block.id} data-editor-id={block.id} className="mb-2 p-2 bg-marvel-metal rounded border-l-2 border-marvel-yellow">
+                                    <div
+                                        key={block.id}
+                                        data-editor-id={block.id}
+                                        className={`mb-2 p-2 bg-marvel-metal rounded border-l-2 border-marvel-yellow ${pageDropClass(blockList, blockIndex)}`}
+                                        {...pageDropZone(blockList, blockIndex, draggedItem?.type === blockList, (from) => reorderPageBlocks(page.id, from.index, blockIndex))}
+                                    >
                                         {/* Block Header */}
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="text-xs font-bold text-marvel-yellow uppercase">{block.type}</span>
-                                            <div className="flex items-center gap-1">
-                                                {blockIndex > 0 && (
-                                                    <button onClick={() => moveBlock(page.id, block.id, 'up')} className="text-gray-400 hover:text-white p-1">
-                                                        <ChevronUp className="w-3 h-3" />
-                                                    </button>
-                                                )}
-                                                {page.blocks && blockIndex < page.blocks.length - 1 && (
-                                                    <button onClick={() => moveBlock(page.id, block.id, 'down')} className="text-gray-400 hover:text-white p-1">
-                                                        <ChevronDown className="w-3 h-3" />
-                                                    </button>
-                                                )}
-                                                <button onClick={() => removeBlockFromPage(page.id, block.id)} className="text-red-500 hover:text-red-400 p-1">
-                                                    <Trash2 className="w-3 h-3" />
-                                                </button>
+                                            <div className="flex items-center gap-2">
+                                                {pageDragHandle(blockList, blockIndex)}
+                                                <MoveButtons label={`${block.type} block ${blockIndex + 1}`} index={blockIndex} count={page.blocks?.length ?? 0} onMove={(to) => reorderPageBlocks(page.id, blockIndex, to)} />
+                                                <span className="text-xs font-bold text-marvel-yellow uppercase">{block.type}</span>
                                             </div>
+                                            <button onClick={() => removeBlockFromPage(page.id, block.id)} className="text-red-500 hover:text-red-400 p-1">
+                                                <Trash2 className="w-3 h-3" />
+                                            </button>
                                         </div>
 
                                         {/* Block-specific editors */}
@@ -2904,8 +2968,18 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
                                         {block.type === 'columns' && (
                                             <div className="space-y-2">
-                                                {(block as ColumnsBlock).columns.map((column, colIndex) => (
-                                                    <div key={column.id} data-editor-id={column.id} className="p-2 bg-marvel-dark rounded border border-marvel-border">
+                                                {(block as ColumnsBlock).columns.map((column, colIndex) => {
+                                                    const columnList = columnPrefix + column.id;
+                                                    const dropIntoColumn = (index: number) => (from: { type: string; index: number }) =>
+                                                        moveColumnBlock(page.id, from.type.slice(columnPrefix.length), from.index, column.id, index);
+                                                    return (
+                                                    // Dropping on the column itself adds the block to the end
+                                                    <div
+                                                        key={column.id}
+                                                        data-editor-id={column.id}
+                                                        className={`p-2 bg-marvel-dark rounded border border-marvel-border ${pageDropClass(columnList, column.blocks.length)}`}
+                                                        {...pageDropZone(columnList, column.blocks.length, isDraggingColumnBlock && draggedItem?.type !== columnList, dropIntoColumn(column.blocks.length))}
+                                                    >
                                                         <div className="flex items-center gap-2 mb-2">
                                                             <span className="text-[10px] text-gray-400">Column {colIndex + 1}</span>
                                                             <input
@@ -2933,10 +3007,19 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                         </div>
 
                                                         {/* Column blocks */}
-                                                        {column.blocks.map((colBlock) => (
-                                                            <div key={colBlock.id} data-editor-id={colBlock.id} className="mb-1 p-1 bg-marvel-metal rounded text-xs">
+                                                        {column.blocks.map((colBlock, colBlockIndex) => (
+                                                            <div
+                                                                key={colBlock.id}
+                                                                data-editor-id={colBlock.id}
+                                                                className={`mb-1 p-1 bg-marvel-metal rounded text-xs ${pageDropClass(columnList, colBlockIndex)}`}
+                                                                {...pageDropZone(columnList, colBlockIndex, isDraggingColumnBlock, dropIntoColumn(colBlockIndex))}
+                                                            >
                                                                 <div className="flex items-center justify-between mb-1">
-                                                                    <span className="text-[10px] text-marvel-yellow">{colBlock.type}</span>
+                                                                    <div className="flex items-center gap-2">
+                                                                        {pageDragHandle(columnList, colBlockIndex)}
+                                                                        <MoveButtons label={`${colBlock.type} ${colBlockIndex + 1} in column ${colIndex + 1}`} index={colBlockIndex} count={column.blocks.length} onMove={(to) => moveColumnBlock(page.id, column.id, colBlockIndex, column.id, to)} />
+                                                                        <span className="text-[10px] text-marvel-yellow">{colBlock.type}</span>
+                                                                    </div>
                                                                     <button onClick={() => removeBlockFromColumn(page.id, block.id, column.id, colBlock.id)} className="text-red-500 hover:text-red-400">
                                                                         <Trash2 className="w-2.5 h-2.5" />
                                                                     </button>
@@ -3065,7 +3148,8 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                             </div>
                                                         ))}
                                                     </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         )}
                                     </div>
