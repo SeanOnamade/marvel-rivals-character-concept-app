@@ -12,8 +12,11 @@ import {
     ColumnsBlock,
     CropBounds,
     IconOffset,
+    DEFAULT_BACKGROUND,
+    isCropped,
     isPortraitFlipped
 } from '../types';
+import CroppedImage from './CroppedImage';
 import HeroPortrait from './HeroPortrait';
 import DifficultyStars from './DifficultyStars';
 import { parseColoredText } from '../utils';
@@ -121,31 +124,42 @@ const getBannerEdgeClip = (isImageBanner: boolean, bannerOffsetX: number): strin
     return `polygon(0 0, ${edge.map(([x, y]) => `${x}px ${y}px`).join(', ')}, 0 720px)`;
 };
 
-const getIconTransform = (offset?: IconOffset, flip?: boolean): string | undefined =>
-    [offset && `translate(${offset.x}px, ${offset.y}px)`, flip && 'scaleX(-1)'].filter(Boolean).join(' ') || undefined;
+interface IconAdjustments {
+    iconOffset?: IconOffset; // Moves the icon image inside its frame
+    iconFlip?: boolean;
+    iconCrop?: CropBounds;
+}
 
 // Sizes an icon by height and lets its width follow the image's own shape, so only the frame can clip it.
+// With a crop, the cropped part gets that height and is centered instead of the whole image.
 // maxWidth/flexShrink stop the browser squeezing icons that are wider than the frame.
-const getIconSize = (scale: number): React.CSSProperties => ({
-    width: 'auto',
-    height: `${scale * 100}%`,
-    maxWidth: 'none',
-    flexShrink: 0
-});
+const getIconStyle = (scale: number, { iconOffset, iconFlip, iconCrop }: IconAdjustments): React.CSSProperties => {
+    const crop = isCropped(iconCrop) ? iconCrop : undefined;
+    return {
+        width: 'auto',
+        height: `${(scale * 10000) / (100 - (crop ? crop.top + crop.bottom : 0))}%`,
+        maxWidth: 'none',
+        flexShrink: 0,
+        transform: [
+            iconOffset && `translate(${iconOffset.x}px, ${iconOffset.y}px)`,
+            iconFlip && 'scaleX(-1)',
+            crop && `translate(${(crop.right - crop.left) / 2}%, ${(crop.bottom - crop.top) / 2}%)`,
+        ].filter(Boolean).join(' ') || undefined,
+        clipPath: crop && `inset(${crop.top}% ${crop.right}% ${crop.bottom}% ${crop.left}%)`,
+    };
+};
 
 // Icon props shared by all icon types
-interface IconProps {
+interface IconProps extends IconAdjustments {
     icon?: string;
     iconScale?: number; // Scale for the icon image (0.2 to 4, default 1)
     size?: 'sm' | 'md' | 'lg';
     glow?: boolean;
     breakout?: boolean; // If true, icon breaks out of container with higher z-index
-    iconOffset?: IconOffset; // Moves the icon image inside its frame
-    iconFlip?: boolean;
 }
 
 // Diamond-shaped icon for abilities (rotated 45 degrees)
-const AbilityIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip }) => {
+const AbilityIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip, iconCrop }) => {
     const sizeClasses = {
         sm: 'w-8 h-8',
         md: 'w-10 h-10',
@@ -169,8 +183,7 @@ const AbilityIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', gl
                         className="object-contain"
                         style={{ 
                             filter: 'brightness(0) invert(1)', 
-                            ...getIconSize(baseScale),
-                            transform: getIconTransform(iconOffset, iconFlip)
+                            ...getIconStyle(baseScale, { iconOffset, iconFlip, iconCrop })
                         }}
                     />
                 </div>
@@ -182,7 +195,7 @@ const AbilityIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', gl
 };
 
 // Rectangle-shaped icon for attacks (no rotation) - wider than abilities
-const AttackIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip }) => {
+const AttackIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip, iconCrop }) => {
     const sizeClasses = {
         sm: 'w-20 h-8',
         md: 'w-24 h-10',
@@ -204,8 +217,7 @@ const AttackIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glo
                     className="object-contain"
                     style={{ 
                         filter: 'brightness(0) invert(1)',
-                        ...getIconSize(iconScale),
-                        transform: getIconTransform(iconOffset, iconFlip)
+                        ...getIconStyle(iconScale, { iconOffset, iconFlip, iconCrop })
                     }}
                 />
             ) : (
@@ -216,7 +228,7 @@ const AttackIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glo
 };
 
 // Parallelogram-shaped icon for team-ups (skewed)
-const TeamUpIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip }) => {
+const TeamUpIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glow = false, breakout = false, iconOffset, iconFlip, iconCrop }) => {
     const sizeClasses = {
         sm: 'w-10 h-10',
         md: 'w-12 h-12',
@@ -239,8 +251,7 @@ const TeamUpIcon: React.FC<IconProps> = ({ icon, iconScale = 1, size = 'md', glo
                         className="object-contain"
                         style={{ 
                             filter: 'brightness(0) invert(1)',
-                            ...getIconSize(iconScale),
-                            transform: getIconTransform(iconOffset, iconFlip)
+                            ...getIconStyle(iconScale, { iconOffset, iconFlip, iconCrop })
                         }} 
                     />
                 </div>
@@ -302,11 +313,12 @@ const HotkeyLabel: React.FC<HotkeyLabelProps> = ({ hotkey, glow = false }) => {
 // Small partner icon (for team-ups) with optional cropping
 interface PartnerIconProps {
     icon?: string;
-    crop?: CropBounds;
+    crop?: CropBounds; // For the hero. Fits the whole image in a square first, which saved crops were made for.
+    iconCrop?: CropBounds | null; // For the other heroes
     flip?: boolean;
 }
 
-const PartnerIcon: React.FC<PartnerIconProps> = ({ icon, crop, flip }) => {
+const PartnerIcon: React.FC<PartnerIconProps> = ({ icon, crop, iconCrop, flip }) => {
     // Check if we have meaningful crop values
     const hasCrop = crop && (crop.top > 0 || crop.left > 0 || crop.right > 0 || crop.bottom > 0);
     
@@ -345,7 +357,7 @@ const PartnerIcon: React.FC<PartnerIconProps> = ({ icon, crop, flip }) => {
                         <img src={icon} alt="" style={croppedImageStyle} />
                     </div>
                 ) : (
-                    <img src={icon} alt="" className="w-full h-full object-cover" />
+                    <CroppedImage src={icon} crop={iconCrop} />
                 )
             ) : (
                 <div className="w-full h-full bg-gradient-to-br from-gray-600/30 to-transparent" />
@@ -366,69 +378,27 @@ interface PageIndicatorProps {
 const PageIndicator: React.FC<PageIndicatorProps> = ({ pages, currentPage, onPageChange, mainPageIcon, mainPageIconCrop }) => {
     if (pages.length === 0) return null;
     
-    // Render cropped page 1 icon
-    const renderPage1Icon = () => {
-        if (!mainPageIcon) {
-            return <span className="text-xs text-white">1</span>;
-        }
-        
-        const hasCrop = mainPageIconCrop && (mainPageIconCrop.top > 0 || mainPageIconCrop.left > 0 || mainPageIconCrop.right > 0 || mainPageIconCrop.bottom > 0);
-        
-        if (!hasCrop) {
-            return <img src={mainPageIcon} alt="" className="w-full h-full object-cover" />;
-        }
-        
-        // Calculate the visible region percentages
-        const visibleWidth = 100 - mainPageIconCrop!.left - mainPageIconCrop!.right;
-        const visibleHeight = 100 - mainPageIconCrop!.top - mainPageIconCrop!.bottom;
-        
-        // Scale factor to fill container (use max to ensure coverage)
-        const scale = Math.max(100 / visibleWidth, 100 / visibleHeight);
-        
-        // Center of visible region
-        const centerX = mainPageIconCrop!.left + visibleWidth / 2;
-        const centerY = mainPageIconCrop!.top + visibleHeight / 2;
-        
-        // Transform to position the cropped center at container center
-        const translateX = (50 - centerX) * scale;
-        const translateY = (50 - centerY) * scale;
-        
-        return (
-            <div className="w-full h-full relative overflow-hidden">
-                <img 
-                    src={mainPageIcon} 
-                    alt="" 
-                    className="absolute"
-                    style={{
-                        width: `${scale * 100}%`,
-                        height: `${scale * 100}%`,
-                        left: '50%',
-                        top: '50%',
-                        transform: `translate(-50%, -50%) translate(${translateX}%, ${translateY}%)`,
-                        objectFit: 'cover',
-                    }}
-                />
-            </div>
-        );
-    };
-    
     return (
         <div className="flex items-center gap-1 mb-3">
             <button
                 onClick={() => onPageChange(0)}
-                className={`w-8 h-8 border ${currentPage === 0 ? 'border-yellow-500 bg-yellow-500/20' : 'border-gray-600 bg-black/40'} flex items-center justify-center overflow-hidden`}
+                className={`relative w-8 h-8 border ${currentPage === 0 ? 'border-yellow-500 bg-yellow-500/20' : 'border-gray-600 bg-black/40'} flex items-center justify-center overflow-hidden`}
             >
-                {renderPage1Icon()}
+                {mainPageIcon ? (
+                    <CroppedImage src={mainPageIcon} crop={mainPageIconCrop} />
+                ) : (
+                    <span className="text-xs text-white">1</span>
+                )}
             </button>
             
             {pages.map((page, idx) => (
                 <button
                     key={page.id}
                     onClick={() => onPageChange(idx + 1)}
-                    className={`w-8 h-8 border ${currentPage === idx + 1 ? 'border-yellow-500 bg-yellow-500/20' : 'border-gray-600 bg-black/40'} flex items-center justify-center overflow-hidden`}
+                    className={`relative w-8 h-8 border ${currentPage === idx + 1 ? 'border-yellow-500 bg-yellow-500/20' : 'border-gray-600 bg-black/40'} flex items-center justify-center overflow-hidden`}
                 >
                     {page.icon ? (
-                        <img src={page.icon} alt="" className="w-full h-full object-cover" />
+                        <CroppedImage src={page.icon} crop={page.iconCrop} />
                     ) : (
                         <span className="text-xs text-white">{idx + 2}</span>
                     )}
@@ -485,8 +455,7 @@ const AbilityBlockRenderer: React.FC<{ block: AbilityBlock; getHotkey: (pc: stri
                                         className="object-contain"
                                         style={{ 
                                             filter: 'brightness(0) invert(1) drop-shadow(0 0 2px rgba(255,200,0,0.6))',
-                                            ...getIconSize(1.4 * (ability.iconScale || 1)),
-                                            transform: getIconTransform(ability.iconOffset, ability.iconFlip)
+                                            ...getIconStyle(1.4 * (ability.iconScale || 1), ability)
                                         }}
                                     />
                                 </div>
@@ -511,7 +480,7 @@ const AbilityBlockRenderer: React.FC<{ block: AbilityBlock; getHotkey: (pc: stri
     return (
         <div className="flex gap-4 items-start">
             <div className="flex flex-col items-center w-14 flex-shrink-0" style={ability.iconBreakout ? { overflow: 'visible' } : undefined}>
-                <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} />
+                <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} iconCrop={ability.iconCrop} />
                 {ability.isPassive ? (
                     <HotkeyLabel hotkey="PASSIVE" />
                 ) : (
@@ -536,7 +505,7 @@ const AttackBlockRenderer: React.FC<{ block: AttackBlock; getHotkey: (pc: string
     return (
         <div className="flex gap-4 items-start">
             <div className="flex flex-col items-center" style={attack.iconBreakout ? { overflow: 'visible' } : undefined}>
-                <AttackIcon icon={attack.icon} iconScale={attack.iconScale} size="md" breakout={attack.iconBreakout} iconOffset={attack.iconOffset} iconFlip={attack.iconFlip} />
+                <AttackIcon icon={attack.icon} iconScale={attack.iconScale} size="md" breakout={attack.iconBreakout} iconOffset={attack.iconOffset} iconFlip={attack.iconFlip} iconCrop={attack.iconCrop} />
                 <HotkeyLabel hotkey={getHotkey(attack.hotkey, attack.hotkeyConsole)} />
             </div>
             <div className="flex-1 min-w-0 pt-1">
@@ -563,7 +532,7 @@ const TeamUpBlockRenderer: React.FC<{
     return (
         <div className="flex gap-4 items-start">
             <div className="flex flex-col items-center" style={teamUp.iconBreakout ? { overflow: 'visible' } : undefined}>
-                <TeamUpIcon icon={teamUp.icon} iconScale={teamUp.iconScale} size="md" breakout={teamUp.iconBreakout} iconOffset={teamUp.iconOffset} iconFlip={teamUp.iconFlip} />
+                <TeamUpIcon icon={teamUp.icon} iconScale={teamUp.iconScale} size="md" breakout={teamUp.iconBreakout} iconOffset={teamUp.iconOffset} iconFlip={teamUp.iconFlip} iconCrop={teamUp.iconCrop} />
                 {teamUp.isPassive ? (
                     <HotkeyLabel hotkey="PASSIVE" />
                 ) : (
@@ -600,7 +569,7 @@ const TeamUpBlockRenderer: React.FC<{
                             )}
                             {/* Partner icons */}
                             {teamUp.partnerIcons?.map((icon, idx) => (
-                                <PartnerIcon key={idx} icon={icon} />
+                                <PartnerIcon key={idx} icon={icon} iconCrop={teamUp.partnerIconCrops?.[idx]} />
                             ))}
                         </>
                     ) : (
@@ -608,7 +577,7 @@ const TeamUpBlockRenderer: React.FC<{
                             {/* Hero is secondary - show anchor icon first, then divider, then hero (cropped), then partners */}
                             {teamUp.anchorIcon && (
                                 <>
-                                    <PartnerIcon icon={teamUp.anchorIcon} />
+                                    <PartnerIcon icon={teamUp.anchorIcon} iconCrop={teamUp.anchorIconCrop} />
                                     <div className="w-px h-6 bg-gray-500 mx-1"></div>
                                 </>
                             )}
@@ -626,7 +595,7 @@ const TeamUpBlockRenderer: React.FC<{
                             />
                             {/* Other partner icons */}
                             {teamUp.partnerIcons?.map((icon, idx) => (
-                                <PartnerIcon key={idx} icon={icon} />
+                                <PartnerIcon key={idx} icon={icon} iconCrop={teamUp.partnerIconCrops?.[idx]} />
                             ))}
                         </>
                     )}
@@ -674,7 +643,7 @@ const ColumnsBlockRenderer: React.FC<ColumnsBlockRendererProps> = ({ block, rend
                         <div data-edit-id={column.id} className="flex items-center gap-3 mb-5" style={column.iconBreakout ? { overflow: 'visible' } : undefined}>
                             {/* Use AbilityIcon for diamond shape with background - only if icon is provided */}
                             {column.icon && (
-                                <AbilityIcon icon={column.icon} iconScale={column.iconScale} size="md" breakout={column.iconBreakout} iconOffset={column.iconOffset} iconFlip={column.iconFlip} />
+                                <AbilityIcon icon={column.icon} iconScale={column.iconScale} size="md" breakout={column.iconBreakout} iconOffset={column.iconOffset} iconFlip={column.iconFlip} iconCrop={column.iconCrop} />
                             )}
                             <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                                 {column.title}
@@ -777,7 +746,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                             {heroData.attacks.map((attack) => (
                                 <div key={attack.id} data-edit-id={attack.id} className="flex gap-4 items-start">
                                     <div className="flex flex-col items-center" style={attack.iconBreakout ? { overflow: 'visible' } : undefined}>
-                                        <AttackIcon icon={attack.icon} iconScale={attack.iconScale} size="md" breakout={attack.iconBreakout} iconOffset={attack.iconOffset} iconFlip={attack.iconFlip} />
+                                        <AttackIcon icon={attack.icon} iconScale={attack.iconScale} size="md" breakout={attack.iconBreakout} iconOffset={attack.iconOffset} iconFlip={attack.iconFlip} iconCrop={attack.iconCrop} />
                                         <HotkeyLabel hotkey={getHotkey(attack.hotkey, attack.hotkeyConsole)} />
                                     </div>
                                     <div className="flex-1 min-w-0 pt-1">
@@ -807,7 +776,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                 {heroData.teamUpAbilities.map((teamUp) => (
                                     <div key={teamUp.id} data-edit-id={teamUp.id} className="flex gap-4 items-start">
                                         <div className="flex flex-col items-center" style={teamUp.iconBreakout ? { overflow: 'visible' } : undefined}>
-                                            <TeamUpIcon icon={teamUp.icon} iconScale={teamUp.iconScale} size="md" breakout={teamUp.iconBreakout} iconOffset={teamUp.iconOffset} iconFlip={teamUp.iconFlip} />
+                                            <TeamUpIcon icon={teamUp.icon} iconScale={teamUp.iconScale} size="md" breakout={teamUp.iconBreakout} iconOffset={teamUp.iconOffset} iconFlip={teamUp.iconFlip} iconCrop={teamUp.iconCrop} />
                                             {teamUp.isPassive ? (
                                                 <HotkeyLabel hotkey="PASSIVE" />
                                             ) : (
@@ -845,7 +814,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                                         )}
                                                         {/* Partner icons */}
                                                         {teamUp.partnerIcons?.map((icon, idx) => (
-                                                            <PartnerIcon key={idx} icon={icon} />
+                                                            <PartnerIcon key={idx} icon={icon} iconCrop={teamUp.partnerIconCrops?.[idx]} />
                                                         ))}
                                                     </>
                                                 ) : (
@@ -853,7 +822,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                                         {/* Hero is secondary - show anchor icon first, then divider, then hero (cropped), then partners */}
                                                         {teamUp.anchorIcon && (
                                                             <>
-                                                                <PartnerIcon icon={teamUp.anchorIcon} />
+                                                                <PartnerIcon icon={teamUp.anchorIcon} iconCrop={teamUp.anchorIconCrop} />
                                                                 <div className="w-px h-6 bg-gray-500 mx-1"></div>
                                                             </>
                                                         )}
@@ -871,7 +840,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                                         />
                                                         {/* Other partner icons */}
                                                         {teamUp.partnerIcons?.map((icon, idx) => (
-                                                            <PartnerIcon key={idx} icon={icon} />
+                                                            <PartnerIcon key={idx} icon={icon} iconCrop={teamUp.partnerIconCrops?.[idx]} />
                                                         ))}
                                                     </>
                                                 )}
@@ -914,8 +883,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                                     className="object-contain"
                                                     style={{ 
                                                         filter: 'brightness(0) invert(1) drop-shadow(0 0 2px rgba(255,200,0,0.6))',
-                                                        ...getIconSize(1.4 * (heroData.ultimate.iconScale || 1)),
-                                                        transform: getIconTransform(heroData.ultimate.iconOffset, heroData.ultimate.iconFlip)
+                                                        ...getIconStyle(1.4 * (heroData.ultimate.iconScale || 1), heroData.ultimate)
                                                     }}
                                                 />
                                             </div>
@@ -951,7 +919,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         {heroData.abilities.map((ability) => (
                             <div key={ability.id} data-edit-id={ability.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center w-14 flex-shrink-0" style={ability.iconBreakout ? { overflow: 'visible' } : undefined}>
-                                    <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} />
+                                    <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} iconCrop={ability.iconCrop} />
                                     <HotkeyLabel hotkey={getHotkey(ability.hotkey, ability.hotkeyConsole)} />
                                 </div>
                                 <div className="flex-1 min-w-0 pt-1">
@@ -974,7 +942,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         {heroData.passives.map((passive) => (
                             <div key={passive.id} data-edit-id={passive.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center w-14 flex-shrink-0" style={passive.iconBreakout ? { overflow: 'visible' } : undefined}>
-                                    <AbilityIcon icon={passive.icon} iconScale={passive.iconScale} size="md" breakout={passive.iconBreakout} iconOffset={passive.iconOffset} iconFlip={passive.iconFlip} />
+                                    <AbilityIcon icon={passive.icon} iconScale={passive.iconScale} size="md" breakout={passive.iconBreakout} iconOffset={passive.iconOffset} iconFlip={passive.iconFlip} iconCrop={passive.iconCrop} />
                                     <HotkeyLabel hotkey="PASSIVE" />
                                 </div>
                                 <div className="flex-1 min-w-0 pt-1">
@@ -1043,8 +1011,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                                         className="object-contain"
                                         style={{ 
                                             filter: 'brightness(0) invert(1) drop-shadow(0 0 2px rgba(255,200,0,0.6))',
-                                            ...getIconSize(1.4 * (ultimate.iconScale || 1)),
-                                            transform: getIconTransform(ultimate.iconOffset, ultimate.iconFlip)
+                                            ...getIconStyle(1.4 * (ultimate.iconScale || 1), ultimate)
                                         }}
                                     />
                                 </div>
@@ -1133,7 +1100,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         {page.abilities.map((ability) => (
                             <div key={ability.id} data-edit-id={ability.id} className="flex gap-4 items-start">
                                 <div className="flex flex-col items-center" style={ability.iconBreakout ? { overflow: 'visible' } : undefined}>
-                                    <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} />
+                                    <AbilityIcon icon={ability.icon} iconScale={ability.iconScale} size="md" breakout={ability.iconBreakout} iconOffset={ability.iconOffset} iconFlip={ability.iconFlip} iconCrop={ability.iconCrop} />
                                     {ability.isPassive ? (
                                         <HotkeyLabel hotkey="PASSIVE" />
                                     ) : (
@@ -1156,7 +1123,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
         };
 
         // Background image source
-        const backgroundImage = displaySettings.customBackground || '/backgrounds/q80thme87oag1.jpg';
+        const backgroundImage = displaySettings.customBackground || DEFAULT_BACKGROUND;
 
         return (
             <div 
@@ -1176,15 +1143,21 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                 {/* Background Image Layer - behind everything */}
                 {displaySettings.showBackground && (
                     <div 
-                        className="absolute inset-0 z-0"
+                        className="absolute inset-0 z-0 overflow-hidden"
                         style={{
-                            backgroundImage: `url(${backgroundImage})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
+                            ...(!isCropped(displaySettings.backgroundCrop) && {
+                                backgroundImage: `url(${backgroundImage})`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                            }),
                             filter: 'blur(3px)',
                             transform: `scale(1.02)${displaySettings.flipBackgroundHorizontally ? ' scaleX(-1)' : ''}`, // Prevent blur edge artifacts, optional flip
                         }}
-                    />
+                    >
+                        {isCropped(displaySettings.backgroundCrop) && (
+                            <CroppedImage src={backgroundImage} crop={displaySettings.backgroundCrop} frameAspect={1280 / 720} />
+                        )}
+                    </div>
                 )}
                 
                 {/* Dark overlay for readability when background is shown */}

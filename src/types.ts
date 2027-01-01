@@ -29,6 +29,7 @@ export interface Ability {
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
     iconFlip?: boolean; // Mirror the icon left to right
+    iconCrop?: CropBounds;
     isPassive?: boolean; // Passives appear at bottom of abilities column
     isUltimate?: boolean; // Style as ultimate ability (yellow glow) within blocks
 }
@@ -44,6 +45,7 @@ export interface Attack {
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
     iconFlip?: boolean; // Mirror the icon left to right
+    iconCrop?: CropBounds;
 }
 
 export interface TeamUpAbility {
@@ -57,11 +59,13 @@ export interface TeamUpAbility {
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
     iconFlip?: boolean; // Mirror the icon left to right
-    iconCrop?: CropBounds; // Crop for the team-up icon
+    iconCrop?: CropBounds;
     isPassive?: boolean; // Team-ups can be passive too
     isAnchor?: boolean; // true = hero is anchor, false = hero is secondary (default: true)
     anchorIcon?: string; // Icon for the anchor hero (if current hero is not anchor)
+    anchorIconCrop?: CropBounds;
     partnerIcons?: string[]; // Icons for team-up partners (other heroes in the team-up)
+    partnerIconCrops?: (CropBounds | null)[]; // In the same order as partnerIcons
     // Character image settings (when hero is anchor)
     characterImageUseCustom?: boolean; // true = use custom image, false/undefined = use hero portrait (cropped)
     characterImage?: string; // Custom character image (only used if characterImageUseCustom is true)
@@ -73,6 +77,7 @@ export interface ContentPage {
     id: string;
     title: string;
     icon?: string;
+    iconCrop?: CropBounds;
     heroName?: string; // Override hero name for this page (for form-switching heroes like Cloak & Dagger)
     portraitImage?: string; // Override portrait image for this page (for form-switching heroes)
     portraitSettings?: HeroImageSettings; // Override portrait settings for this page
@@ -137,6 +142,7 @@ export interface ColumnData {
     iconBreakout?: boolean; // If true, icon breaks out of container (higher z-index, no clipping)
     iconOffset?: IconOffset; // Moves the icon image inside its frame
     iconFlip?: boolean; // Mirror the icon left to right
+    iconCrop?: CropBounds;
     blocks: PageBlock[];
 }
 
@@ -198,6 +204,7 @@ export interface DisplaySettings {
     currentPage: number; // Current page index (0 = main page)
     showBackground: boolean; // Show background image instead of black
     customBackground?: string; // Custom background image (data URL)
+    backgroundCrop?: CropBounds;
     flipBackgroundHorizontally?: boolean; // Flip background image horizontally (default: false)
     foldSettings: FoldSettings; // Banner fold/edge settings
     useImageBanner: boolean; // Use image-based banner (true) or CSS-based (false)
@@ -207,6 +214,8 @@ export interface DisplaySettings {
     abilitySpacing: number; // Spacing between abilities in pixels (0-24, default 16)
 }
 
+export const DEFAULT_BACKGROUND = '/backgrounds/q80thme87oag1.jpg';
+
 // Crop bounds as percentages
 export interface CropBounds {
     top: number;    // 0-100 percentage from top
@@ -214,6 +223,9 @@ export interface CropBounds {
     right: number;  // 0-100 percentage from right
     bottom: number; // 0-100 percentage from bottom
 }
+
+export const isCropped = (crop?: CropBounds | null): crop is CropBounds =>
+    Boolean(crop && (crop.top > 0 || crop.left > 0 || crop.right > 0 || crop.bottom > 0));
 
 // Hero image positioning
 export interface HeroImageSettings {

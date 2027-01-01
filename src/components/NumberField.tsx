@@ -35,6 +35,7 @@ const NumberField: React.FC<NumberFieldProps> = ({ label, value, onChange, min, 
         if (e.key === 'Enter') {
             e.currentTarget.blur();
         } else if (e.key === 'Escape') {
+            if (draft !== null) e.stopPropagation(); // Keeps a popup around the field open
             setDraft(null);
         } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
             e.preventDefault();

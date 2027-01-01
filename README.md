@@ -119,7 +119,7 @@ Full mobile support with a tabbed interface, touch-friendly controls, and native
 - Unlimited attacks, abilities, and passives
 - Team-up abilities with partner hero icons
 - Ultimate ability with glow effects
-- Custom ability icons with scaling and positioning, plus a searchable gallery of stored icons
+- Custom ability icons with scaling, positioning and cropping, plus a searchable gallery of stored icons
 - Colored text highlights (green/blue/orange)
 - Additional pages (like Gambit's card forms)
 - Banner color and fold styling
@@ -175,7 +175,8 @@ npm run preview
 
 3. **Add Abilities**
    - Fill in attacks, abilities, passives, and ultimate
-   - Click an ability icon to open the gallery, or upload a custom image
+   - Click an empty icon to open the gallery, or upload a custom image
+   - Click any image in the editor to view it larger and crop it
    - Use color tags like `[green]text[/green]` for highlights
 
 4. **Configure Team-Ups**

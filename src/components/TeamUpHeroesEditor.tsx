@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronRight, Crop, Upload } from 'lucide-react';
 import { CropBounds, HERO_ICONS, TeamUpAbility, getDefaultCropBounds } from '../types';
 import { RemoveBackgroundButton } from './BackgroundRemoval';
 import CropClipboardButtons from './CropClipboardButtons';
+import CroppedImage from './CroppedImage';
 import ImageCropEditor from './ImageCropEditor';
+import ImageThumbnail from './ImageThumbnail';
 
 interface TeamUpHeroesEditorProps {
     teamUp: TeamUpAbility;
@@ -92,6 +93,7 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
     const crop = teamUp.characterImageCrop || (usesCustomImage ? undefined : heroCrop) || getDefaultCropBounds();
     const flip = !usesCustomImage && heroFlip;
     const partnerIcons = teamUp.partnerIcons || [];
+    const partnerCrops = partnerIcons.map((_, i) => teamUp.partnerIconCrops?.[i] ?? null);
 
     const addPartner = (icon: string) => onUpdate({ partnerIcons: [...partnerIcons, icon] });
 
@@ -109,10 +111,16 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                             <span className="text-xs text-yellow-400 font-bold">ANCHOR:</span>
                             {teamUp.anchorIcon ? (
                                 <div className="relative group">
-                                    <div className="w-8 h-8 rounded overflow-hidden border-2 border-yellow-500">
-                                        <img src={teamUp.anchorIcon} alt="" className="w-full h-full object-cover" />
-                                    </div>
-                                    <button type="button" onClick={() => onUpdate({ anchorIcon: undefined })} className={REMOVE_BUTTON_CLASS}>
+                                    <ImageThumbnail
+                                        image={teamUp.anchorIcon}
+                                        title="Anchor"
+                                        crop={teamUp.anchorIconCrop}
+                                        onCrop={(anchorIconCrop) => onUpdate({ anchorIconCrop })}
+                                        className="w-8 h-8 rounded border-2 border-yellow-500"
+                                    >
+                                        <CroppedImage src={teamUp.anchorIcon} crop={teamUp.anchorIconCrop} />
+                                    </ImageThumbnail>
+                                    <button type="button" onClick={() => onUpdate({ anchorIcon: undefined, anchorIconCrop: undefined })} className={REMOVE_BUTTON_CLASS}>
                                         ×
                                     </button>
                                 </div>
@@ -122,7 +130,7 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                         </div>
                         <HeroGrid
                             selected={teamUp.anchorIcon ? [teamUp.anchorIcon] : []}
-                            onPick={(anchorIcon) => onUpdate({ anchorIcon })}
+                            onPick={(anchorIcon) => onUpdate({ anchorIcon, anchorIconCrop: undefined })}
                             hoverClass="hover:border-yellow-500"
                             selectedClass="border-yellow-500 ring-1 ring-yellow-500"
                         />
@@ -148,9 +156,17 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                         )}
                     </div>
                     <div className="flex items-start gap-3">
-                        <div className="w-12 h-12 flex-shrink-0 rounded overflow-hidden border-2 border-blue-500 bg-marvel-dark relative" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+                        <button
+                            type="button"
+                            onClick={() => setIsCropping(true)}
+                            disabled={!characterImage}
+                            title="View or crop"
+                            aria-label="View or crop your character"
+                            className="!min-h-0 !min-w-0 w-12 h-12 flex-shrink-0 rounded overflow-hidden border-2 border-blue-500 bg-marvel-dark relative enabled:cursor-zoom-in"
+                            style={flip ? { transform: 'scaleX(-1)' } : undefined}
+                        >
                             <CharacterPreview image={characterImage} crop={crop} />
-                        </div>
+                        </button>
 
                         <div className="flex-1 space-y-1">
                             <p className="text-[10px] text-gray-500">
@@ -198,12 +214,21 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                         <span className="text-xs text-gray-300 font-bold">PARTNERS:</span>
                         {partnerIcons.map((icon, index) => (
                             <div key={index} className="relative group">
-                                <div className="w-8 h-8 rounded overflow-hidden border border-marvel-border">
-                                    <img src={icon} alt="" className="w-full h-full object-cover" />
-                                </div>
+                                <ImageThumbnail
+                                    image={icon}
+                                    title="Partner"
+                                    crop={partnerCrops[index]}
+                                    onCrop={(next) => onUpdate({ partnerIconCrops: partnerCrops.map((old, i) => (i === index ? next ?? null : old)) })}
+                                    className="w-8 h-8 rounded border border-marvel-border"
+                                >
+                                    <CroppedImage src={icon} crop={partnerCrops[index]} />
+                                </ImageThumbnail>
                                 <button
                                     type="button"
-                                    onClick={() => onUpdate({ partnerIcons: partnerIcons.filter((_, i) => i !== index) })}
+                                    onClick={() => onUpdate({
+                                        partnerIcons: partnerIcons.filter((_, i) => i !== index),
+                                        partnerIconCrops: partnerCrops.filter((_, i) => i !== index),
+                                    })}
                                     className={REMOVE_BUTTON_CLASS}
                                 >
                                     ×
@@ -231,9 +256,10 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                 </div>
             </div>
 
-            {isCropping && characterImage && createPortal(
+            {isCropping && characterImage && (
                 <ImageCropEditor
                     imageUrl={characterImage}
+                    title="Your Character"
                     initialCrop={crop}
                     flip={flip}
                     onApply={(characterImageCrop) => {
@@ -241,8 +267,7 @@ const TeamUpHeroesEditor: React.FC<TeamUpHeroesEditorProps> = ({ teamUp, heroIma
                         setIsCropping(false);
                     }}
                     onCancel={() => setIsCropping(false)}
-                />,
-                document.body
+                />
             )}
         </details>
     );

@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
 import { flushSync } from 'react-dom';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped } from '../types';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped, DEFAULT_BACKGROUND } from '../types';
 import { loadTemplateFromFile, normalizeHeroData } from '../utils';
 import { ArrowUp, Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
 import AutoGrowTextarea from './AutoGrowTextarea';
 import { BackgroundRemovalProvider, RemoveBackgroundButton } from './BackgroundRemoval';
+import CroppedImage from './CroppedImage';
 import ImageCropEditor from './ImageCropEditor';
+import ImageThumbnail from './ImageThumbnail';
 import CollapsibleSection from './CollapsibleSection';
 import AbilityIconGallery from './AbilityIconGallery';
 import HeroLogoGallery from './HeroLogoGallery';
@@ -38,37 +40,66 @@ interface FormEditorProps {
     onPageFocus?: (page: number) => void;
 }
 
+interface IconUpdates {
+    icon?: string;
+    iconCrop?: CropBounds;
+}
+
 interface IconUploadProps {
     icon?: string;
-    onUpload: (dataUrl: string) => void;
+    crop?: CropBounds;
+    flip?: boolean;
+    title?: string;
+    onChange: (updates: IconUpdates) => void;
     size?: 'sm' | 'md';
 }
 
-const IconUpload: React.FC<IconUploadProps> = ({ icon, onUpload, size = 'md' }) => {
+const IconUpload: React.FC<IconUploadProps> = ({ icon, crop, flip, title = 'Icon', onChange, size = 'md' }) => {
     const [galleryOpen, setGalleryOpen] = useState(false);
-    const sizeClasses = size === 'sm' ? 'w-10 h-10' : 'w-12 h-12';
+    const frameClasses = `${size === 'sm' ? 'w-10 h-10' : 'w-12 h-12'} border border-marvel-border bg-marvel-dark rounded hover:border-marvel-yellow transition-colors`;
 
     return (
         <div className="flex flex-col items-center gap-1">
-            <button
-                type="button"
-                onClick={() => setGalleryOpen(true)}
-                title="Choose ability icon"
-                className={`${sizeClasses} border border-marvel-border bg-marvel-dark rounded cursor-pointer flex items-center justify-center overflow-hidden hover:border-marvel-yellow transition-colors`}
-            >
-                {icon ? (
-                    <img src={icon} alt="Icon" className="w-full h-full object-cover" />
-                ) : (
+            {icon ? (
+                <>
+                    <ImageThumbnail
+                        image={icon}
+                        title={title}
+                        crop={crop}
+                        flip={flip}
+                        onCrop={(iconCrop) => onChange({ iconCrop })}
+                        onReplace={() => setGalleryOpen(true)}
+                        className={frameClasses}
+                    >
+                        <CroppedImage src={icon} crop={crop} />
+                    </ImageThumbnail>
+                    <button
+                        type="button"
+                        onClick={() => setGalleryOpen(true)}
+                        title="Choose another icon"
+                        className="!min-h-0 !min-w-0 text-[10px] leading-none text-marvel-yellow hover:text-marvel-accent"
+                    >
+                        Change
+                    </button>
+                </>
+            ) : (
+                <button
+                    type="button"
+                    onClick={() => setGalleryOpen(true)}
+                    title="Choose icon"
+                    className={`${frameClasses} cursor-pointer flex items-center justify-center`}
+                >
                     <Upload className="w-4 h-4 text-gray-500" />
-                )}
-            </button>
+                </button>
+            )}
             {/* Gallery icons are already transparent */}
             {icon?.startsWith('data:') && <RemoveBackgroundButton image={icon} kind="icon" size="xs" />}
             {galleryOpen && (
                 <AbilityIconGallery
                     currentIcon={icon}
                     onSelect={(url) => {
-                        onUpload(url);
+                        // A crop made for the previous icon wouldn't fit this one
+                        onChange({ icon: url, iconCrop: undefined });
                         setGalleryOpen(false);
                     }}
                     onClose={() => setGalleryOpen(false)}
@@ -243,7 +274,6 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     const [showCropEditor, setShowCropEditor] = useState(false);
     const [showLogoCropEditor, setShowLogoCropEditor] = useState(false); // Logo crop editor
     const [showLogoGallery, setShowLogoGallery] = useState(false);
-    const [showMainPageIconCrop, setShowMainPageIconCrop] = useState(false); // Page 1 icon crop editor
     const [foldExpanded, setFoldExpanded] = useState(false);
     const [heroImageExpanded, setHeroImageExpanded] = useState(false);
     const [heroNameExpanded, setHeroNameExpanded] = useState(false);
@@ -570,17 +600,26 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         onDisplaySettingsChange({ ...displaySettings, [field]: value });
     };
 
+    const setCustomBackground = (customBackground?: string) => {
+        // A crop made for the previous background wouldn't fit this one
+        onDisplaySettingsChange({ ...displaySettings, customBackground, backgroundCrop: undefined });
+    };
+
     const roleBadgeSettings: RoleBadgeSettings = { ...getDefaultRoleBadgeSettings(), ...displaySettings.roleBadgeSettings };
     const updateRoleBadgeSettings = (updates: Partial<RoleBadgeSettings>) => {
         updateDisplaySetting('roleBadgeSettings', { ...roleBadgeSettings, ...updates });
     };
 
     // Attack handlers
-    const updateAttack = (id: string, field: keyof Attack, value: string | number | boolean | IconOffset) => {
+    const patchAttack = (id: string, updates: Partial<Attack>) => {
         const newAttacks = heroData.attacks.map(attack =>
-            attack.id === id ? { ...attack, [field]: value } : attack
+            attack.id === id ? { ...attack, ...updates } : attack
         );
         onChange({ ...heroData, attacks: newAttacks });
+    };
+
+    const updateAttack = (id: string, field: keyof Attack, value: string | number | boolean | IconOffset) => {
+        patchAttack(id, { [field]: value });
     };
 
     const addAttack = () => {
@@ -614,11 +653,15 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     };
 
     // Ability handlers
-    const updateAbility = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+    const patchAbility = (id: string, updates: Partial<Ability>) => {
         const newAbilities = heroData.abilities.map(ability =>
-            ability.id === id ? { ...ability, [field]: value } : ability
+            ability.id === id ? { ...ability, ...updates } : ability
         );
         onChange({ ...heroData, abilities: newAbilities });
+    };
+
+    const updateAbility = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+        patchAbility(id, { [field]: value });
     };
 
     const addAbility = () => {
@@ -635,11 +678,15 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     };
 
     // Passive handlers
-    const updatePassive = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+    const patchPassive = (id: string, updates: Partial<Ability>) => {
         const newPassives = heroData.passives.map(passive =>
-            passive.id === id ? { ...passive, [field]: value } : passive
+            passive.id === id ? { ...passive, ...updates } : passive
         );
         onChange({ ...heroData, passives: newPassives });
+    };
+
+    const updatePassive = (id: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+        patchPassive(id, { [field]: value });
     };
 
     const addPassive = () => {
@@ -651,8 +698,12 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     };
 
     // Ultimate handlers
+    const patchUltimate = (updates: Partial<Ability>) => {
+        onChange({ ...heroData, ultimate: { ...heroData.ultimate, ...updates } });
+    };
+
     const updateUltimate = (field: keyof Ability, value: string | number | boolean | IconOffset) => {
-        onChange({ ...heroData, ultimate: { ...heroData.ultimate, [field]: value } });
+        patchUltimate({ [field]: value });
     };
 
     // Additional pages handlers
@@ -701,17 +752,21 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         onChange({ ...heroData, additionalPages: newPages });
     };
 
-    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+    const patchPageAbility = (pageId: string, abilityId: string, updates: Partial<Ability>) => {
         const newPages = heroData.additionalPages?.map(page => {
             if (page.id === pageId) {
                 const newAbilities = page.abilities.map(a =>
-                    a.id === abilityId ? { ...a, [field]: value } : a
+                    a.id === abilityId ? { ...a, ...updates } : a
                 );
                 return { ...page, abilities: newAbilities };
             }
             return page;
         }) || [];
         onChange({ ...heroData, additionalPages: newPages });
+    };
+
+    const updatePageAbility = (pageId: string, abilityId: string, field: keyof Ability, value: string | number | boolean | IconOffset) => {
+        patchPageAbility(pageId, abilityId, { [field]: value });
     };
 
     // ============================================
@@ -759,7 +814,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     };
 
     // Update page ultimate ability
-    const updatePageUltimate = (pageId: string, field: string, value: string | boolean | number | IconOffset | undefined) => {
+    const patchPageUltimate = (pageId: string, updates: Partial<Ability>) => {
         const newPages = heroData.additionalPages?.map(page => {
             if (page.id !== pageId) return page;
             const currentUltimate = page.ultimate || {
@@ -769,9 +824,13 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                 hotkey: 'Q',
                 hotkeyConsole: 'L3+R3',
             };
-            return { ...page, ultimate: { ...currentUltimate, [field]: value } };
+            return { ...page, ultimate: { ...currentUltimate, ...updates } };
         }) || [];
         onChange({ ...heroData, additionalPages: newPages });
+    };
+
+    const updatePageUltimate = (pageId: string, field: keyof Ability, value: string | boolean | number | IconOffset | undefined) => {
+        patchPageUltimate(pageId, { [field]: value });
     };
 
     // Toggle page ultimate (add or remove)
@@ -988,7 +1047,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <div className="flex gap-2 items-start">
                         <IconUpload
                             icon={block.ability.icon}
-                            onUpload={(url) => onUpdate({ ability: { ...block.ability, icon: url } })}
+                            crop={block.ability.iconCrop}
+                            flip={block.ability.iconFlip}
+                            onChange={(updates) => onUpdate({ ability: { ...block.ability, ...updates } })}
                             size="sm"
                         />
                         <div className="flex-1 min-w-0 space-y-1">
@@ -1038,7 +1099,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <div className="flex gap-2 items-start">
                         <IconUpload
                             icon={block.attack.icon}
-                            onUpload={(url) => onUpdate({ attack: { ...block.attack, icon: url } })}
+                            crop={block.attack.iconCrop}
+                            flip={block.attack.iconFlip}
+                            onChange={(updates) => onUpdate({ attack: { ...block.attack, ...updates } })}
                             size="sm"
                         />
                         <div className="flex-1 min-w-0 space-y-1">
@@ -1068,7 +1131,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <div className="flex gap-2 items-start">
                         <IconUpload
                             icon={block.teamUp.icon}
-                            onUpload={(url) => onUpdate({ teamUp: { ...block.teamUp, icon: url } })}
+                            crop={block.teamUp.iconCrop}
+                            flip={block.teamUp.iconFlip}
+                            onChange={(updates) => onUpdate({ teamUp: { ...block.teamUp, ...updates } })}
                             size="sm"
                         />
                         <div className="flex-1 min-w-0 space-y-1">
@@ -1193,6 +1258,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         onChange({ ...heroData, teamUpAbilities: newTeamUps });
     };
 
+    const backgroundImage = displaySettings.customBackground || DEFAULT_BACKGROUND;
     const hotkeyLabel = displaySettings.controlScheme === 'PC' ? 'PC Hotkey' : 'Console Button';
 
     return (
@@ -1274,6 +1340,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 abilitySpacing: 16,
                                 showBackground: false,
                                 customBackground: undefined,
+                                backgroundCrop: undefined,
                                 currentPage: 0, // Reset to first page
                             };
                             loadPreset('a blank template', newHeroData, newDisplaySettings);
@@ -1290,6 +1357,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 const presetDisplaySettings = preset.getDisplaySettings?.() || {};
                                 const newDisplaySettings = {
                                     ...displaySettings,
+                                    backgroundCrop: undefined,
                                     ...presetDisplaySettings,
                                     currentPage: 0, // Reset to first page when loading preset
                                 };
@@ -1409,9 +1477,23 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     </label>
                     {displaySettings.showBackground && (
                         <div className="ml-7 space-y-3">
-                            <p className="text-xs text-gray-400">
-                                {displaySettings.customBackground ? 'Using custom background' : 'Using default Marvel Rivals background'}
-                            </p>
+                            <div className="flex items-center gap-3">
+                                <ImageThumbnail
+                                    image={backgroundImage}
+                                    title="Background"
+                                    crop={displaySettings.backgroundCrop}
+                                    flip={displaySettings.flipBackgroundHorizontally}
+                                    onCrop={(crop) => updateDisplaySetting('backgroundCrop', crop)}
+                                    className="w-24 aspect-video flex-shrink-0 border border-marvel-border rounded hover:border-marvel-yellow transition-colors"
+                                >
+                                    <div className="relative w-full h-full" style={displaySettings.flipBackgroundHorizontally ? { transform: 'scaleX(-1)' } : undefined}>
+                                        <CroppedImage src={backgroundImage} crop={displaySettings.backgroundCrop} frameAspect={16 / 9} />
+                                    </div>
+                                </ImageThumbnail>
+                                <p className="text-xs text-gray-400">
+                                    {displaySettings.customBackground ? 'Using custom background' : 'Using default Marvel Rivals background'}
+                                </p>
+                            </div>
                             <div className="flex gap-2 flex-wrap">
                                 <label className="flex items-center gap-2 px-3 py-1.5 bg-marvel-metal border border-marvel-border rounded text-sm hover:border-marvel-yellow transition-colors cursor-pointer">
                                     <Upload className="w-4 h-4" />
@@ -1425,7 +1507,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             if (file) {
                                                 const reader = new FileReader();
                                                 reader.onload = (event) => {
-                                                    updateDisplaySetting('customBackground', event.target?.result as string);
+                                                    setCustomBackground(event.target?.result as string);
                                                 };
                                                 reader.readAsDataURL(file);
                                             }
@@ -1434,7 +1516,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 </label>
                                 {displaySettings.customBackground && (
                                     <button
-                                        onClick={() => updateDisplaySetting('customBackground', undefined)}
+                                        onClick={() => setCustomBackground(undefined)}
                                         className="px-3 py-1.5 bg-red-600/20 border border-red-600/50 rounded text-sm text-red-400 hover:bg-red-600/30 transition-colors"
                                     >
                                         Use Default
@@ -1517,7 +1599,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                         {visibleBackgrounds.map((bg) => (
                                                             <button
                                                                 key={bg}
-                                                                onClick={() => updateDisplaySetting('customBackground', bg)}
+                                                                onClick={() => setCustomBackground(bg)}
                                                                 className={`relative aspect-video rounded overflow-hidden border-2 transition-all hover:border-marvel-yellow ${
                                                                     displaySettings.customBackground === bg 
                                                                         ? 'border-marvel-yellow ring-2 ring-marvel-yellow/50' 
@@ -1679,9 +1761,16 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <div className="flex flex-col gap-3">
                         {/* Preview thumbnail */}
                         {heroData.portraitImage && (
-                            <div className="w-full h-32 border border-marvel-border rounded bg-marvel-dark overflow-hidden">
+                            <ImageThumbnail
+                                image={heroData.portraitImage}
+                                title="Hero Portrait"
+                                crop={heroData.portraitSettings?.crop}
+                                flip={isPortraitFlipped(heroData)}
+                                onCrop={(crop) => handleCropApply(crop ?? getDefaultCropBounds())}
+                                className="w-full h-32 border border-marvel-border rounded bg-marvel-dark hover:border-marvel-yellow transition-colors"
+                            >
                                 <img src={heroData.portraitImage} alt="Hero Portrait" className="w-full h-full object-contain" style={isPortraitFlipped(heroData) ? { transform: 'scaleX(-1)' } : undefined} />
-                            </div>
+                            </ImageThumbnail>
                         )}
                         
                         {/* Action buttons */}
@@ -2073,9 +2162,16 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <label className="block text-sm font-medium mb-2">Hero Logo (optional)</label>
                     <div className="flex items-center gap-3">
                         {heroData.heroLogo ? (
-                            <div className="w-16 h-16 border border-marvel-border rounded bg-marvel-dark overflow-hidden">
+                            <ImageThumbnail
+                                image={heroData.heroLogo}
+                                title="Hero Logo"
+                                crop={heroData.heroLogoSettings?.crop}
+                                onCrop={(crop) => updateLogoSettings({ crop })}
+                                onReplace={() => setShowLogoGallery(true)}
+                                className="w-16 h-16 border border-marvel-border rounded bg-marvel-dark hover:border-marvel-yellow transition-colors"
+                            >
                                 <img src={heroData.heroLogo} alt="Hero Logo" className="w-full h-full object-contain" />
-                            </div>
+                            </ImageThumbnail>
                         ) : (
                             <div className="w-16 h-16 border border-marvel-border rounded bg-marvel-dark flex items-center justify-center">
                                 <span className="text-xs text-gray-500">No logo</span>
@@ -2239,7 +2335,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 <h4 className="text-sm font-bold text-marvel-yellow">Attack {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
-                                <IconUpload icon={attack.icon} onUpload={(url) => updateAttack(attack.id, 'icon', url)} size="sm" />
+                                <IconUpload icon={attack.icon} crop={attack.iconCrop} flip={attack.iconFlip} onChange={(updates) => patchAttack(attack.id, updates)} size="sm" />
                                 {heroData.attacks.length > 1 && (
                                     <button onClick={() => removeAttack(attack.id)} className="text-red-500 hover:text-red-400">
                                         <Trash2 className="w-4 h-4" />
@@ -2303,7 +2399,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 <h4 className="text-sm font-bold text-marvel-yellow">Team-Up {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
-                                <IconUpload icon={teamUp.icon} onUpload={(url) => updateTeamUp(teamUp.id, 'icon', url)} size="sm" />
+                                <IconUpload icon={teamUp.icon} crop={teamUp.iconCrop} flip={teamUp.iconFlip} onChange={(updates) => patchTeamUp(teamUp.id, updates)} size="sm" />
                                 <button onClick={() => removeTeamUp(teamUp.id)} className="text-red-500 hover:text-red-400">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
@@ -2375,7 +2471,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     <div className="flex items-center justify-between mb-2">
                         <h4 className="text-sm font-bold text-marvel-yellow">Ultimate</h4>
                         <div className="flex items-center gap-2">
-                            <IconUpload icon={heroData.ultimate.icon} onUpload={(url) => updateUltimate('icon', url)} size="sm" />
+                            <IconUpload icon={heroData.ultimate.icon} crop={heroData.ultimate.iconCrop} flip={heroData.ultimate.iconFlip} onChange={(updates) => patchUltimate(updates)} size="sm" />
                         </div>
                     </div>
                     <IconSizeControls icon={heroData.ultimate.icon} scale={heroData.ultimate.iconScale} breakout={heroData.ultimate.iconBreakout} flip={heroData.ultimate.iconFlip} onChange={(field, value) => updateUltimate(field, value)} />
@@ -2430,7 +2526,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 <h4 className="text-sm font-bold text-marvel-yellow">Ability {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
-                                <IconUpload icon={ability.icon} onUpload={(url) => updateAbility(ability.id, 'icon', url)} size="sm" />
+                                <IconUpload icon={ability.icon} crop={ability.iconCrop} flip={ability.iconFlip} onChange={(updates) => patchAbility(ability.id, updates)} size="sm" />
                                 {heroData.abilities.length > 1 && (
                                     <button onClick={() => removeAbility(ability.id)} className="text-red-500 hover:text-red-400">
                                         <Trash2 className="w-4 h-4" />
@@ -2493,7 +2589,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 <h4 className="text-sm font-bold text-marvel-yellow">Passive {index + 1}</h4>
                             </div>
                             <div className="flex items-center gap-2">
-                                <IconUpload icon={passive.icon} onUpload={(url) => updatePassive(passive.id, 'icon', url)} size="sm" />
+                                <IconUpload icon={passive.icon} crop={passive.iconCrop} flip={passive.iconFlip} onChange={(updates) => patchPassive(passive.id, updates)} size="sm" />
                                 <button onClick={() => removePassive(passive.id)} className="text-red-500 hover:text-red-400">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
@@ -2518,18 +2614,19 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                 <div className="flex items-center gap-3">
                     <IconUpload 
                         icon={heroData.mainPageIcon} 
-                        onUpload={(url) => onChange({ ...heroData, mainPageIcon: url })} 
+                        crop={heroData.mainPageIconCrop}
+                        title="Page 1 Icon"
+                        onChange={(updates) => onChange({
+                            ...heroData,
+                            ...('icon' in updates && { mainPageIcon: updates.icon }),
+                            mainPageIconCrop: updates.iconCrop,
+                        })}
                         size="md" 
                     />
                     <div className="flex flex-col gap-1">
                         <span className="text-sm text-gray-400">Page 1 Icon</span>
                         {heroData.mainPageIcon && (
-                            <button
-                                onClick={() => setShowMainPageIconCrop(true)}
-                                className="flex items-center gap-1 text-xs text-marvel-yellow hover:text-marvel-accent"
-                            >
-                                <Crop className="w-3 h-3" /> Adjust Crop
-                            </button>
+                            <span className="text-xs text-gray-500">Click the icon to view or crop it</span>
                         )}
                     </div>
                 </div>
@@ -2562,7 +2659,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                         <div className="flex items-center justify-between mb-3">
                             <h4 className="text-sm font-bold text-marvel-yellow">Page {pageIndex + 2}</h4>
                             <div className="flex items-center gap-2">
-                                <IconUpload icon={page.icon} onUpload={(url) => updatePage(page.id, 'icon', url)} size="sm" />
+                                <IconUpload icon={page.icon} crop={page.iconCrop} title="Page Icon" onChange={(updates) => patchPage(page.id, (current) => ({ ...current, ...updates }))} size="sm" />
                                 <button onClick={() => removePage(page.id)} className="text-red-500 hover:text-red-400">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
@@ -2626,9 +2723,16 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             </div>
                             {page.portraitImage && (
                                 <div className="flex items-start gap-2">
-                                    <div className="w-16 h-16 rounded border border-marvel-border overflow-hidden flex-shrink-0">
+                                    <ImageThumbnail
+                                        image={page.portraitImage}
+                                        title="Page Portrait"
+                                        crop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                                        flip={isPortraitFlipped(heroData, page)}
+                                        onCrop={(crop) => updatePagePortraitSettings(page.id, { ...(page.portraitSettings || heroData.portraitSettings), crop: crop ?? getDefaultCropBounds() })}
+                                        className="w-16 h-16 rounded border border-marvel-border hover:border-marvel-yellow transition-colors flex-shrink-0"
+                                    >
                                         <img src={page.portraitImage} alt="Portrait" className="w-full h-full object-cover" style={isPortraitFlipped(heroData, page) ? { transform: 'scaleX(-1)' } : undefined} />
-                                    </div>
+                                    </ImageThumbnail>
                                     <RemoveBackgroundButton image={page.portraitImage} kind="photo" />
                                     <FlipButton
                                         flipped={isPortraitFlipped(heroData, page)}
@@ -2789,7 +2893,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                         />
                                         <IconUpload 
                                             icon={page.ultimate.icon} 
-                                            onUpload={(url) => updatePageUltimate(page.id, 'icon', url)} 
+                                            crop={page.ultimate.iconCrop}
+                                            flip={page.ultimate.iconFlip}
+                                            onChange={(updates) => patchPageUltimate(page.id, updates)} 
                                             size="sm" 
                                         />
                                     </div>
@@ -2847,7 +2953,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                 <span className="text-xs text-gray-400">Ability {abilityIndex + 1}</span>
                                             </div>
                                             <div className="flex items-center gap-1">
-                                                <IconUpload icon={ability.icon} onUpload={(url) => updatePageAbility(page.id, ability.id, 'icon', url)} size="sm" />
+                                                <IconUpload icon={ability.icon} crop={ability.iconCrop} flip={ability.iconFlip} onChange={(updates) => patchPageAbility(page.id, ability.id, updates)} size="sm" />
                                                 {page.abilities.length > 1 && (
                                                     <button onClick={() => removeAbilityFromPage(page.id, ability.id)} className="text-red-500 hover:text-red-400">
                                                         <Trash2 className="w-3 h-3" />
@@ -2971,7 +3077,9 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                             />
                                                             <IconUpload 
                                                                 icon={column.icon} 
-                                                                onUpload={(url) => updateColumn(page.id, block.id, column.id, { icon: url })} 
+                                                                crop={column.iconCrop}
+                                                                flip={column.iconFlip}
+                                                                onChange={(updates) => updateColumn(page.id, block.id, column.id, updates)} 
                                                                 size="sm" 
                                                             />
                                                         </div>
@@ -3037,6 +3145,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
             {showCropEditor && heroData.portraitImage && (
                 <ImageCropEditor
                     imageUrl={heroData.portraitImage}
+                    title="Hero Portrait"
                     initialCrop={heroData.portraitSettings?.crop || getDefaultCropBounds()}
                     flip={isPortraitFlipped(heroData)}
                     onApply={handleCropApply}
@@ -3060,25 +3169,13 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
             {showLogoCropEditor && heroData.heroLogo && (
                 <ImageCropEditor
                     imageUrl={heroData.heroLogo}
+                    title="Hero Logo"
                     initialCrop={heroData.heroLogoSettings?.crop || getDefaultCropBounds()}
                     onApply={(crop) => {
                         updateLogoSettings({ crop });
                         setShowLogoCropEditor(false);
                     }}
                     onCancel={() => setShowLogoCropEditor(false)}
-                />
-            )}
-
-            {/* Page 1 Icon Crop Editor Modal */}
-            {showMainPageIconCrop && heroData.mainPageIcon && (
-                <ImageCropEditor
-                    imageUrl={heroData.mainPageIcon}
-                    initialCrop={heroData.mainPageIconCrop || getDefaultCropBounds()}
-                    onApply={(crop) => {
-                        onChange({ ...heroData, mainPageIconCrop: crop });
-                        setShowMainPageIconCrop(false);
-                    }}
-                    onCancel={() => setShowMainPageIconCrop(false)}
                 />
             )}
 

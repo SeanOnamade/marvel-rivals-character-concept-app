@@ -380,6 +380,7 @@ export const downloadTemplate = async (
             controlScheme: displaySettings.controlScheme,
             showBackground: displaySettings.showBackground,
             customBackground: displaySettings.customBackground,
+            backgroundCrop: displaySettings.backgroundCrop,
             flipBackgroundHorizontally: displaySettings.flipBackgroundHorizontally,
             foldSettings: displaySettings.foldSettings,
             useImageBanner: displaySettings.useImageBanner,

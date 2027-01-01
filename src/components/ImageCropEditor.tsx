@@ -1,39 +1,44 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { X, Check } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { X, Check, Image } from 'lucide-react';
+import { CropBounds } from '../types';
 import CropClipboardButtons from './CropClipboardButtons';
 import NumberField from './NumberField';
 
-interface CropBounds {
-    top: number;    // 0-100 percentage from top
-    left: number;   // 0-100 percentage from left
-    right: number;  // 0-100 percentage from right
-    bottom: number; // 0-100 percentage from bottom
-}
-
 interface ImageCropEditorProps {
     imageUrl: string;
+    title?: string;
     initialCrop?: CropBounds;
     flip?: boolean; // Show the image mirrored, as it appears on the page
     onApply: (crop: CropBounds) => void;
     onCancel: () => void;
+    onReplace?: () => void; // Shows a "Change" button
 }
 
 const NO_CROP: CropBounds = { top: 0, left: 0, right: 0, bottom: 0 };
+const MIN_HEIGHT = 320; // Small icons are enlarged to this many pixels, so there is something to see and drag
+const CHECKERBOARD: React.CSSProperties = {
+    background: 'repeating-conic-gradient(#4b5563 0% 25%, #6b7280 0% 50%) 50% / 20px 20px',
+};
 const MIN_VISIBLE = 10; // Percentage of the image that always stays visible
 const CROP_EDGES = [['Top', 'top', 'bottom'], ['Left', 'left', 'right'], ['Right', 'right', 'left'], ['Bottom', 'bottom', 'top']] as const;
 
 const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
     imageUrl,
+    title = 'Crop Image',
     initialCrop,
     flip = false,
     onApply,
     onCancel,
+    onReplace,
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     // Crops are saved for the unflipped image, so left and right swap on the way in and out
     const mirror = (bounds: CropBounds): CropBounds =>
         flip ? { ...bounds, left: bounds.right, right: bounds.left } : bounds;
     const [crop, setCrop] = useState<CropBounds>(() => mirror(initialCrop || NO_CROP));
+    const [imageSize, setImageSize] = useState<{ aspect: number; height: number } | null>(null);
+    const pressedBackdrop = useRef(false);
     const [dragging, setDragging] = useState<string | null>(null);
     const [startPos, setStartPos] = useState({ x: 0, y: 0 });
     const [startCrop, setStartCrop] = useState<CropBounds>(crop);
@@ -134,15 +139,42 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
         }
     }, [dragging, handleMouseMove, handleTouchMove, handleEnd]);
 
-    const handleStyle = "absolute w-4 h-4 bg-white border-2 border-blue-500 rounded-full transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-20 hover:bg-blue-100";
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') onCancel();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [onCancel]);
+
+    useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, []);
+
+    // A click outside closes the lightbox, unless that would lose a new crop or is the end of a drag
+    const handleBackdropClick = (e: React.MouseEvent) => {
+        const savedCrop = mirror(initialCrop || NO_CROP);
+        const isChanged = CROP_EDGES.some(([, edge]) => crop[edge] !== savedCrop[edge]);
+        if (e.target === e.currentTarget && pressedBackdrop.current && !isChanged) onCancel();
+    };
+
+    const handleStyle = "absolute w-4 h-4 bg-white border-2 border-blue-500 rounded-full z-20 hover:bg-blue-100";
     const edgeHandleStyle = "absolute bg-blue-500 z-20";
 
-    return (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 overflow-auto p-4">
-            <div className="bg-gray-900 rounded-lg p-6 max-w-2xl w-full mx-4 my-auto">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white">Crop Image</h3>
-                    <p className="text-sm text-gray-400">Drag the handles or type values below</p>
+    return createPortal(
+        <div
+            className="fixed inset-0 bg-black/80 flex items-center justify-center z-[80] overflow-auto p-4"
+            onMouseDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
+            onClick={handleBackdropClick}
+        >
+            <div role="dialog" aria-modal="true" aria-label={title} className="bg-gray-900 rounded-lg p-4 sm:p-6 max-w-4xl w-full my-auto">
+                <div className="flex items-center justify-between gap-4 mb-4">
+                    <h3 className="text-lg font-bold text-white">{title}</h3>
+                    <p className="text-sm text-gray-400">To crop, drag the handles or type values below</p>
                 </div>
 
                 {/* Centering wrapper for the image container */}
@@ -151,17 +183,22 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                 {/* This ensures crop percentages are relative to the image, not a fixed container */}
                 <div 
                     ref={containerRef}
-                    className="relative bg-black rounded overflow-hidden mx-auto inline-block"
-                    style={{ 
-                        maxHeight: '50vh',
-                        maxWidth: '100%',
+                    className="relative"
+                    style={{
+                        ...CHECKERBOARD,
+                        width: imageSize
+                            ? `min(100%, ${60 * imageSize.aspect}vh, ${Math.max(MIN_HEIGHT, imageSize.height) * imageSize.aspect}px)`
+                            : undefined,
                     }}
                 >
                     {/* Image determines container size - no letterboxing */}
                     <img 
                         src={imageUrl} 
                         alt="Crop preview" 
-                        className="block max-w-full max-h-[50vh] w-auto h-auto"
+                        className={`block h-auto ${imageSize ? 'w-full' : 'max-w-full max-h-[60vh]'}`}
+                        onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
+                            if (naturalWidth && naturalHeight) setImageSize({ aspect: naturalWidth / naturalHeight, height: naturalHeight });
+                        }}
                         style={flip ? { transform: 'scaleX(-1)' } : undefined}
                     />
 
@@ -251,7 +288,7 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                     {/* Corner handles */}
                     <div 
                         className={`${handleStyle} touch-none`}
-                        style={{ top: `${crop.top}%`, left: `${crop.left}%`, cursor: 'nwse-resize' }}
+                        style={{ top: `${crop.top}%`, left: `${crop.left}%`, transform: 'translate(-50%, -50%)', cursor: 'nwse-resize' }}
                         onMouseDown={(e) => handleMouseDown('top-left', e)}
                         onTouchStart={(e) => handleTouchStart('top-left', e)}
                     />
@@ -299,7 +336,17 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex justify-end gap-3 mt-4">
+                <div className="flex flex-wrap justify-end gap-3 mt-4">
+                    {onReplace && (
+                        <button
+                            type="button"
+                            onClick={onReplace}
+                            className="flex items-center gap-2 px-4 py-2 mr-auto border border-marvel-border text-white rounded hover:border-marvel-yellow transition-colors"
+                        >
+                            <Image className="w-4 h-4" />
+                            Change
+                        </button>
+                    )}
                     <button
                         onClick={() => setCrop(NO_CROP)}
                         className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
@@ -322,7 +369,8 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
