@@ -485,8 +485,7 @@ const AbilityBlockRenderer: React.FC<{ block: AbilityBlock; getHotkey: (pc: stri
                                         className="object-contain"
                                         style={{ 
                                             filter: 'brightness(0) invert(1) drop-shadow(0 0 2px rgba(255,200,0,0.6))',
-                                            width: `${(ability.iconScale || 1) * 140}%`,
-                                            height: `${(ability.iconScale || 1) * 140}%`,
+                                            ...getIconSize(1.4 * (ability.iconScale || 1)),
                                             transform: getIconTransform(ability.iconOffset, ability.iconFlip)
                                         }}
                                     />
@@ -644,8 +643,12 @@ const TextBlockRenderer: React.FC<{ block: TextBlock }> = ({ block }) => {
         md: 'text-sm',
         lg: 'text-base',
     };
+    const hasBackground = block.backgroundOpacity !== undefined;
     return (
-        <p className={`${sizeClasses[block.size]} text-gray-300 leading-relaxed`}>
+        <p
+            className={`${sizeClasses[block.size]} text-gray-300 leading-relaxed ${hasBackground ? 'px-3 py-2 rounded' : ''}`}
+            style={hasBackground ? { backgroundColor: `rgba(0, 0, 0, ${block.backgroundOpacity! / 100})` } : undefined}
+        >
             <ColoredText text={block.content} />
         </p>
     );

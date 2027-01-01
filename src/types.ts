@@ -125,6 +125,7 @@ export interface TextBlock extends PageBlockBase {
     type: 'text';
     content: string; // Supports [green], [blue], [orange] color tags
     size: 'sm' | 'md' | 'lg';
+    backgroundOpacity?: number; // Darkness of the box behind the text (10-100). No box if unset
 }
 
 // Column data for columns block

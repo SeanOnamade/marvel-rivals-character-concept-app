@@ -1122,15 +1122,37 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
             {block.type === 'text' && (
                 <div className="space-y-1">
-                    <select
-                        value={block.size}
-                        onChange={(e) => onUpdate({ size: e.target.value as TextBlock['size'] })}
-                        className="text-xs bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-white"
-                    >
-                        <option value="sm">Small</option>
-                        <option value="md">Medium</option>
-                        <option value="lg">Large</option>
-                    </select>
+                    <div className="flex items-center gap-3">
+                        <select
+                            value={block.size}
+                            onChange={(e) => onUpdate({ size: e.target.value as TextBlock['size'] })}
+                            className="text-xs bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-white"
+                        >
+                            <option value="sm">Small</option>
+                            <option value="md">Medium</option>
+                            <option value="lg">Large</option>
+                        </select>
+                        <label className="flex items-center gap-1 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={block.backgroundOpacity !== undefined}
+                                onChange={(e) => onUpdate({ backgroundOpacity: e.target.checked ? 50 : undefined })}
+                                className="w-3 h-3"
+                            />
+                            <span className="text-[10px] text-gray-400">Dark background</span>
+                        </label>
+                    </div>
+                    {block.backgroundOpacity !== undefined && (
+                        <SliderField
+                            label="Darkness"
+                            unit="%"
+                            size="sm"
+                            min={10}
+                            max={100}
+                            value={block.backgroundOpacity}
+                            onChange={(value) => onUpdate({ backgroundOpacity: value })}
+                        />
+                    )}
                     <ColoredTextarea
                         value={block.content}
                         onChange={(val) => onUpdate({ content: val })}
