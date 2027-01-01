@@ -458,29 +458,28 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         updateField('heroLogoSettings', { ...logoSettings, ...updates });
     };
 
-    // Helper to swap array items
-    const swapArrayItems = <T,>(arr: T[], fromIndex: number, toIndex: number): T[] => {
+    // Moves an item to another position and shifts the ones in between
+    const moveArrayItem = <T,>(arr: T[], fromIndex: number, toIndex: number): T[] => {
         const newArr = [...arr];
-        // Swap the two items
-        [newArr[fromIndex], newArr[toIndex]] = [newArr[toIndex], newArr[fromIndex]];
+        newArr.splice(toIndex, 0, ...newArr.splice(fromIndex, 1));
         return newArr;
     };
 
-    // Reorder functions for drag and drop (swap behavior)
+    // Reorder functions for drag and drop
     const reorderAttacks = (fromIndex: number, toIndex: number) => {
-        onChange({ ...heroData, attacks: swapArrayItems(heroData.attacks, fromIndex, toIndex) });
+        onChange({ ...heroData, attacks: moveArrayItem(heroData.attacks, fromIndex, toIndex) });
     };
 
     const reorderAbilities = (fromIndex: number, toIndex: number) => {
-        onChange({ ...heroData, abilities: swapArrayItems(heroData.abilities, fromIndex, toIndex) });
+        onChange({ ...heroData, abilities: moveArrayItem(heroData.abilities, fromIndex, toIndex) });
     };
 
     const reorderTeamUps = (fromIndex: number, toIndex: number) => {
-        onChange({ ...heroData, teamUpAbilities: swapArrayItems(heroData.teamUpAbilities, fromIndex, toIndex) });
+        onChange({ ...heroData, teamUpAbilities: moveArrayItem(heroData.teamUpAbilities, fromIndex, toIndex) });
     };
 
     const reorderPassives = (fromIndex: number, toIndex: number) => {
-        onChange({ ...heroData, passives: swapArrayItems(heroData.passives, fromIndex, toIndex) });
+        onChange({ ...heroData, passives: moveArrayItem(heroData.passives, fromIndex, toIndex) });
     };
 
     // Drag handlers
@@ -860,14 +859,14 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     };
 
     const reorderPageAbilities = (pageId: string, fromIndex: number, toIndex: number) => {
-        patchPage(pageId, (page) => ({ ...page, abilities: swapArrayItems(page.abilities, fromIndex, toIndex) }));
+        patchPage(pageId, (page) => ({ ...page, abilities: moveArrayItem(page.abilities, fromIndex, toIndex) }));
     };
 
     const reorderPageBlocks = (pageId: string, fromIndex: number, toIndex: number) => {
-        patchPage(pageId, (page) => ({ ...page, blocks: swapArrayItems(page.blocks || [], fromIndex, toIndex) }));
+        patchPage(pageId, (page) => ({ ...page, blocks: moveArrayItem(page.blocks || [], fromIndex, toIndex) }));
     };
 
-    // Swaps within a column, or moves the block into another column on the same page
+    // Moves a block within its column or into another column on the same page
     const moveColumnBlock = (pageId: string, fromColumnId: string, fromIndex: number, toColumnId: string, toIndex: number) => {
         patchPage(pageId, (page) => {
             const columns = page.blocks?.flatMap((block) => block.type === 'columns' ? block.columns : []) || [];
@@ -876,7 +875,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
             const updateColumnBlocks = (column: ColumnData): PageBlock[] => {
                 if (fromColumnId === toColumnId) {
-                    return column.id === fromColumnId ? swapArrayItems(column.blocks, fromIndex, toIndex) : column.blocks;
+                    return column.id === fromColumnId ? moveArrayItem(column.blocks, fromIndex, toIndex) : column.blocks;
                 }
                 if (column.id === fromColumnId) return column.blocks.filter((_, index) => index !== fromIndex);
                 if (column.id === toColumnId) return [...column.blocks.slice(0, toIndex), moved, ...column.blocks.slice(toIndex)];
