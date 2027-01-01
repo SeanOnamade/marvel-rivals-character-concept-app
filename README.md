@@ -164,7 +164,7 @@ npm run preview
 
 1. **Choose a Starting Point**
    - Start with a blank template, or
-   - Load a preset (Doctor Strange, The Spot, Gambit, Cloak & Dagger, Elsa Bloodstone)
+   - Load a preset (Doctor Strange, The Spot, Gambit, Cloak & Dagger, Elsa Bloodstone, Taskmaster)
    - Import a template file shared by someone else
 
 2. **Customize Your Hero**
