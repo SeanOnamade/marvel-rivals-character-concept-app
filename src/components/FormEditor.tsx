@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } 
 import { flushSync } from 'react-dom';
 import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped } from '../types';
 import { loadTemplateFromFile, normalizeHeroData } from '../utils';
-import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
+import { ArrowUp, Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
 import AutoGrowTextarea from './AutoGrowTextarea';
 import { BackgroundRemovalProvider, RemoveBackgroundButton } from './BackgroundRemoval';
 import ImageCropEditor from './ImageCropEditor';
@@ -357,6 +357,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     
     // Auto-scroll during drag
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [isScrolledDown, setIsScrolledDown] = useState(false);
     const scrollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const SCROLL_ZONE_SIZE = 80; // pixels from edge to trigger scroll
     const SCROLL_SPEED = 8; // pixels per frame
@@ -1182,7 +1183,22 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
             ref={scrollContainerRef}
             className="bg-marvel-metal rounded-lg p-6 h-full overflow-y-auto"
             onDragOver={handleAutoScroll}
+            onScroll={(e) => { if (e.target === e.currentTarget) setIsScrolledDown(e.currentTarget.scrollTop > 200); }}
         >
+            {/* Takes up no space, and sits mostly in the panel's padding so it doesn't cover the cards' buttons */}
+            {isScrolledDown && (
+                <div className="sticky top-0 z-30 h-0 -mr-5 flex justify-end">
+                    <button
+                        type="button"
+                        onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+                        aria-label="Go to top"
+                        title="Go to top"
+                        className="mt-2 w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full bg-marvel-yellow text-black shadow-lg hover:bg-marvel-accent transition-colors"
+                    >
+                        <ArrowUp className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
             <h2 className="text-2xl font-bold mb-4 text-marvel-yellow uppercase tracking-wider">
                 Hero Editor
             </h2>
@@ -1824,6 +1840,19 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                 className="w-full"
                             />
                         </div>
+                        
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={heroData.portraitSettings?.cutAtBanner || false}
+                                onChange={(e) => updateField('portraitSettings', { 
+                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
+                                    cutAtBanner: e.target.checked 
+                                })}
+                                className="w-4 h-4"
+                            />
+                            <span className="text-xs text-gray-400">Cut off at banner edge</span>
+                        </label>
                         
                         <button
                             onClick={() => updateField('portraitSettings', getDefaultPortraitSettings())}
@@ -2752,6 +2781,16 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             className="w-full h-1"
                                         />
                                     </div>
+                                    
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={page.portraitSettings?.cutAtBanner || false}
+                                            onChange={(e) => updatePagePortraitSettings(page.id, { cutAtBanner: e.target.checked })}
+                                            className="w-3 h-3"
+                                        />
+                                        <span className="text-[10px] text-gray-400">Cut off at banner edge</span>
+                                    </label>
                                     
                                     <button
                                         onClick={() => updatePage(page.id, 'portraitSettings', getDefaultPortraitSettings())}

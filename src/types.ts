@@ -221,6 +221,7 @@ export interface HeroImageSettings {
     offsetY: number; // -100 to 100, percentage offset
     fadeAmount: number; // 0 to 100, how much fade on edges (default 50)
     rightFade?: number; // 0 to 100, fade towards the attacks column (default 0)
+    cutAtBanner?: boolean; // Cut the portrait off along the banner's slanted right edge
     flip?: boolean; // Mirror the image left to right
     // Visual crop bounds
     crop?: CropBounds;

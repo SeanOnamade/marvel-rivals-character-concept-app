@@ -152,7 +152,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, baseFilename, pa
     };
 
     const getButtonClasses = () => {
-        const base = "px-3 py-2 sm:px-6 sm:py-3 rounded-lg font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm sm:text-base";
+        const base = "px-3 py-2 sm:px-6 sm:py-3 rounded-lg font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm sm:text-base whitespace-nowrap";
         if (exportStatus === 'success') {
             return `${base} bg-green-500 text-white`;
         }
@@ -180,7 +180,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({ targetRef, baseFilename, pa
                         title={`Export all ${pageCount} pages as separate PNGs`}
                         className="px-3 py-2 sm:px-4 sm:py-3 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-marvel-yellow font-bold uppercase tracking-wider text-sm sm:text-base whitespace-nowrap hover:bg-marvel-yellow/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
-                        <Files size={18} />
+                        <Files size={18} className="hidden sm:block" />
                         All {pageCount}
                     </button>
                 )}

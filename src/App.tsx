@@ -284,7 +284,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
             )}
             {/* Header */}
             <header className="bg-marvel-metal border-b-2 border-marvel-yellow/30 py-3 px-4 md:py-4 md:px-6">
-                <div className="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="relative max-w-7xl mx-auto flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between xl:gap-4">
                     {/* Logo and Title */}
                     <div className="flex items-center gap-3 md:gap-4">
                         <img 
@@ -328,10 +328,10 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                         </div>
                     </div>
                     
-                    {/* Action Buttons */}
-                    <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+                    {/* Action Buttons - on one line beside the title when there's room, otherwise below it */}
+                    <div className="flex items-center gap-2 lg:gap-3 flex-wrap xl:flex-nowrap xl:flex-shrink-0">
                         {/* Undo/Redo Buttons */}
-                        <div className="flex items-center gap-1 mr-1 md:mr-2">
+                        <div className="flex items-center gap-1 sm:mr-1 md:mr-2">
                             <button
                                 onClick={undo}
                                 disabled={!canUndo}
@@ -353,7 +353,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                         {/* Hide Preview - desktop only */}
                         <button
                             onClick={() => setShowPreview(!showPreview)}
-                            className="hidden md:block bg-marvel-border text-white px-4 py-2 rounded hover:bg-marvel-metal transition-colors"
+                            className="hidden md:block whitespace-nowrap bg-marvel-border text-white px-4 py-2 rounded hover:bg-marvel-metal transition-colors"
                         >
                             {showPreview ? 'Hide Preview' : 'Show Preview'}
                         </button>
@@ -381,10 +381,10 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                             heroData={heroData}
                             displaySettings={displaySettings}
                             rendererRef={rendererRef}
-                            className="px-3 py-2 md:px-4 md:py-3 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-marvel-yellow font-bold uppercase tracking-wider text-sm md:text-base hover:bg-marvel-yellow/10"
+                            className="px-3 py-2 md:px-4 md:py-3 rounded-lg border border-marvel-yellow/50 bg-marvel-metal text-marvel-yellow font-bold uppercase tracking-wider text-sm md:text-base whitespace-nowrap hover:bg-marvel-yellow/10"
                         >
-                            <span className="xl:hidden">Save</span>
-                            <span className="hidden xl:inline">Save Template</span>
+                            <span className="min-[1320px]:hidden">Save</span>
+                            <span className="hidden min-[1320px]:inline">Save Template</span>
                         </SaveTemplateButton>
 
                         {/* Export Button */}
@@ -397,15 +397,16 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                             onExportStateChange={setIsExporting}
                         />
                         
-                        {/* Buy Me a Coffee */}
+                        {/* Buy Me a Coffee - beside the title on phones, where the buttons need the whole row */}
                         <a
                             href="https://buymeacoffee.com/seanonamade"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-2 bg-yellow-400 hover:bg-yellow-300 text-black font-bold rounded transition-colors text-sm"
+                            title="Support"
+                            className="absolute right-0 top-0 sm:static flex items-center gap-1.5 px-3 py-2 bg-yellow-400 hover:bg-yellow-300 text-black font-bold rounded transition-colors text-sm"
                         >
                             <img src="/downloads/0x0.png" alt="Coffee" className="w-5 h-5 object-contain" />
-                            <span className="hidden sm:inline">Support</span>
+                            <span className="hidden sm:inline md:hidden lg:inline">Support</span>
                         </a>
                     </div>
                 </div>

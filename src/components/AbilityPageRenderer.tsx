@@ -112,6 +112,15 @@ const getRightFadeMask = (amount = 0): string | undefined => {
     return `linear-gradient(to right, black ${start}px, transparent ${end}px)`;
 };
 
+// Clips the page along the banner's right edge. The image banner's edge was measured from banner-left.png and has a
+// small notch halfway down. The CSS banner's matches its clip-path: 70% to 100% of a banner that is 38% of the page wide.
+const getBannerEdgeClip = (isImageBanner: boolean, bannerOffsetX: number): string => {
+    const edge = isImageBanner
+        ? [[357, 0], [392.5, 372], [384.5, 374], [417, 720]].map(([x, y]) => [x + bannerOffsetX, y])
+        : [[340.5, 0], [486.4, 720]];
+    return `polygon(0 0, ${edge.map(([x, y]) => `${x}px ${y}px`).join(', ')}, 0 720px)`;
+};
+
 const getIconTransform = (offset?: IconOffset, flip?: boolean): string | undefined =>
     [offset && `translate(${offset.x}px, ${offset.y}px)`, flip && 'scaleX(-1)'].filter(Boolean).join(' ') || undefined;
 
@@ -700,6 +709,9 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
         const displayPortraitSettings = currentAdditionalPage?.portraitSettings || heroData.portraitSettings;
         const displayPortraitFlip = isPortraitFlipped(heroData, currentAdditionalPage);
         const rightFadeMask = getRightFadeMask(displayPortraitSettings?.rightFade);
+        const bannerEdgeClip = displayPortraitSettings?.cutAtBanner
+            ? getBannerEdgeClip(displaySettings.useImageBanner !== false, displaySettings.imageBannerSettings?.bannerOffsetX ?? 0)
+            : undefined;
 
         // Track image loading state
         const [isImageLoading, setIsImageLoading] = useState(false);
@@ -1396,8 +1408,8 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                     }
                     
                     return (
-                        // The fade covers the page rather than the portrait, so it stays by the text when the portrait is moved or scaled
-                        <div className="absolute inset-0 z-10 pointer-events-none" style={{ maskImage: rightFadeMask, WebkitMaskImage: rightFadeMask }}>
+                        // The fade and banner cut cover the page rather than the portrait, so they stay put when the portrait is moved or scaled
+                        <div className="absolute inset-0 z-10 pointer-events-none" style={{ maskImage: rightFadeMask, WebkitMaskImage: rightFadeMask, clipPath: bannerEdgeClip }}>
                             <div 
                                 data-edit-id={displayPortraitImage ? 'portrait' : undefined}
                                 className="absolute top-0 bottom-0 flex items-center justify-center pointer-events-auto"
