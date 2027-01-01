@@ -7,6 +7,9 @@ interface CropBounds {
     bottom: number;
 }
 
+// The portrait fills a frame 35% of the 1280px page wide and all of its 720px height
+const FRAME_ASPECT = (1280 * 0.35) / 720;
+
 interface HeroPortraitProps {
     imageUrl?: string;
     onImageUpload: (file: File) => void;
@@ -18,6 +21,7 @@ interface HeroPortraitProps {
 const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, crop, flip, edgeFade = 0 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [imageAspect, setImageAspect] = useState<number>();
 
     // With an image set, a click opens its fields in the editor instead (see AbilityPageRenderer)
     const handleClick = () => {
@@ -68,6 +72,15 @@ const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, cr
         const centerX = crop.left + visibleWidth / 2;
         const centerY = crop.top + visibleHeight / 2;
         
+        // The sides may extend past the frame, but not past the crop. Bounds are percentages of the wrapper,
+        // where a narrow image has empty space on both sides.
+        const imageWidth = Math.min(1, (imageAspect ?? 0) / FRAME_ASPECT);
+        const imageLeft = 50 - imageWidth * 50;
+        const frameLeft = centerX - 50 / scale;
+        const frameRight = centerX + 50 / scale;
+        const clipLeft = imageAspect ? Math.min(frameLeft, imageLeft + crop.left * imageWidth) : frameLeft;
+        const clipRight = imageAspect ? Math.max(frameRight, imageLeft + (100 - crop.right) * imageWidth) : frameRight;
+
         // Position a scaled wrapper so the visible region is centered in the container
         // Wrapper is scale * 100% of the container
         // Visible center in wrapper coords: centerX% of wrapper width = centerX * scale % of container
@@ -78,6 +91,7 @@ const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, cr
             height: `${scale * 100}%`,
             left: `${50 - centerX * scale}%`,
             top: `${50 - centerY * scale}%`,
+            clipPath: `inset(0 ${100 - clipRight}% 0 ${clipLeft}%)`,
         };
         
         croppedImageStyle = {
@@ -96,40 +110,46 @@ const HeroPortrait: React.FC<HeroPortraitProps> = ({ imageUrl, onImageUpload, cr
         : undefined;
 
     return (
-        <div className="relative w-full h-full overflow-hidden" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-            {/* Tall rectangular portrait area with edge fade */}
+        <div className="relative w-full h-full" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+            {/* Edge fade. Three frames wide, so it doesn't cut off an image that extends past the sides. */}
             <div
-                className={`w-full h-full cursor-pointer transition-all ${
-                    isDragging ? 'opacity-80' : ''
-                }`}
-                onClick={handleClick}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
+                className="absolute inset-y-0 -left-full -right-full overflow-hidden pointer-events-none"
                 style={edgeFade > 0 ? {
                     maskImage: edgeFadeMask,
                     WebkitMaskImage: edgeFadeMask,
                 } : undefined}
             >
-                {imageUrl && (
-                    hasCrop && cropWrapperStyle && croppedImageStyle ? (
-                        // Cropped image: use a positioned wrapper
-                        <div style={cropWrapperStyle}>
+                {/* Tall rectangular portrait area */}
+                <div
+                    className={`absolute inset-y-0 left-1/3 w-1/3 pointer-events-auto cursor-pointer transition-all ${
+                        isDragging ? 'opacity-80' : ''
+                    }`}
+                    onClick={handleClick}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                >
+                    {imageUrl && (
+                        hasCrop && cropWrapperStyle && croppedImageStyle ? (
+                            // Cropped image: use a positioned wrapper
+                            <div style={cropWrapperStyle}>
+                                <img 
+                                    src={imageUrl} 
+                                    alt="Hero Portrait" 
+                                    style={croppedImageStyle}
+                                    onLoad={(e) => setImageAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+                                />
+                            </div>
+                        ) : (
+                            // Non-cropped image: simple display
                             <img 
                                 src={imageUrl} 
                                 alt="Hero Portrait" 
-                                style={croppedImageStyle}
+                                className="w-full h-full object-contain object-bottom"
                             />
-                        </div>
-                    ) : (
-                        // Non-cropped image: simple display
-                        <img 
-                            src={imageUrl} 
-                            alt="Hero Portrait" 
-                            className="w-full h-full object-contain object-bottom"
-                        />
-                    )
-                )}
+                        )
+                    )}
+                </div>
             </div>
 
             <input

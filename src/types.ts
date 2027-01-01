@@ -220,6 +220,7 @@ export interface HeroImageSettings {
     offsetX: number; // -100 to 100, percentage offset
     offsetY: number; // -100 to 100, percentage offset
     fadeAmount: number; // 0 to 100, how much fade on edges (default 50)
+    rightFade?: number; // 0 to 100, fade towards the attacks column (default 0)
     flip?: boolean; // Mirror the image left to right
     // Visual crop bounds
     crop?: CropBounds;

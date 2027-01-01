@@ -1809,6 +1809,22 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             />
                         </div>
                         
+                        <div>
+                            <label className="block text-xs text-gray-400 mb-1">Right Fade: {heroData.portraitSettings?.rightFade ?? 0}%</label>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={heroData.portraitSettings?.rightFade ?? 0}
+                                onChange={(e) => updateField('portraitSettings', { 
+                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
+                                    rightFade: parseInt(e.target.value) 
+                                })}
+                                aria-label="Right Fade"
+                                className="w-full"
+                            />
+                        </div>
+                        
                         <button
                             onClick={() => updateField('portraitSettings', getDefaultPortraitSettings())}
                             className="text-xs text-gray-500 hover:text-white transition-colors"
@@ -2720,6 +2736,19 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             max="100"
                                             value={page.portraitSettings?.fadeAmount ?? 50}
                                             onChange={(e) => updatePagePortraitSettings(page.id, { fadeAmount: parseInt(e.target.value) })}
+                                            className="w-full h-1"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-[10px] text-gray-400 mb-1">Right Fade: {page.portraitSettings?.rightFade ?? 0}%</label>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={page.portraitSettings?.rightFade ?? 0}
+                                            onChange={(e) => updatePagePortraitSettings(page.id, { rightFade: parseInt(e.target.value) })}
+                                            aria-label="Right Fade"
                                             className="w-full h-1"
                                         />
                                     </div>

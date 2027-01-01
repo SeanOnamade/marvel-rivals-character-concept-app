@@ -102,6 +102,16 @@ const ColoredText: React.FC<ColoredTextProps> = ({ text, className = '' }) => {
     );
 };
 
+// Fades the portrait out towards the attacks column, which starts 400px from the left of the page.
+// Up to 50 only the part behind the column fades, more strongly as it goes up. Above 50 the fade moves left over the banner.
+const getRightFadeMask = (amount = 0): string | undefined => {
+    if (amount <= 0) return undefined;
+    const overBanner = Math.max(0, amount - 50) / 50;
+    const start = 390 - 190 * overBanner;
+    const end = amount <= 50 ? 390 + 2000 / amount : 430 - 30 * overBanner;
+    return `linear-gradient(to right, black ${start}px, transparent ${end}px)`;
+};
+
 const getIconTransform = (offset?: IconOffset, flip?: boolean): string | undefined =>
     [offset && `translate(${offset.x}px, ${offset.y}px)`, flip && 'scaleX(-1)'].filter(Boolean).join(' ') || undefined;
 
@@ -689,6 +699,7 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
         // Portrait settings can be overridden by additional page (for form-switching heroes)
         const displayPortraitSettings = currentAdditionalPage?.portraitSettings || heroData.portraitSettings;
         const displayPortraitFlip = isPortraitFlipped(heroData, currentAdditionalPage);
+        const rightFadeMask = getRightFadeMask(displayPortraitSettings?.rightFade);
 
         // Track image loading state
         const [isImageLoading, setIsImageLoading] = useState(false);
@@ -1366,10 +1377,11 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                 {(() => {
                     const fold = displaySettings.foldSettings || { startY: 31, endX: 72, thickness: 10, brightness: 1.3 };
                     
+                    // The right side is left open (300% is past the page's edge), so a wide portrait continues behind the text
                     let heroClipPath: string;
                     if (displaySettings.useImageBanner !== false) {
                         // For image banner - simple clip to match the banner shape approximately
-                        heroClipPath = `polygon(0 0, 100% 0, 100% 100%, 45% 100%, 5% 30%, 0 30%)`;
+                        heroClipPath = `polygon(0 0, 300% 0, 300% 100%, 45% 100%, 5% 30%, 0 30%)`;
                     } else {
                         // For CSS banner - use fold settings for precise clipping
                         const foldStartX = 0;
@@ -1380,32 +1392,35 @@ const AbilityPageRenderer = React.forwardRef<HTMLDivElement, AbilityPageRenderer
                         const toHeroX = (x: number) => ((x - heroLeft) / heroWidth) * 100;
                         const clipStartX = toHeroX(foldStartX);
                         const clipEndX = toHeroX(foldEndX);
-                        heroClipPath = `polygon(0 0, 100% 0, 100% 100%, ${clipEndX}% 100%, ${clipStartX}% ${foldStartY}%, 0 ${foldStartY}%)`;
+                        heroClipPath = `polygon(0 0, 300% 0, 300% 100%, ${clipEndX}% 100%, ${clipStartX}% ${foldStartY}%, 0 ${foldStartY}%)`;
                     }
                     
                     return (
-                        <div 
-                            data-edit-id={displayPortraitImage ? 'portrait' : undefined}
-                            className="absolute top-0 bottom-0 flex items-center justify-center overflow-hidden z-10"
-                            style={{
-                                left: '-2%',
-                                width: '35%',
-                                clipPath: heroClipPath,
-                            }}
-                        >
+                        // The fade covers the page rather than the portrait, so it stays by the text when the portrait is moved or scaled
+                        <div className="absolute inset-0 z-10 pointer-events-none" style={{ maskImage: rightFadeMask, WebkitMaskImage: rightFadeMask }}>
                             <div 
-                                className="w-full h-full"
+                                data-edit-id={displayPortraitImage ? 'portrait' : undefined}
+                                className="absolute top-0 bottom-0 flex items-center justify-center pointer-events-auto"
                                 style={{
-                                    transform: `scale(${displayPortraitSettings?.scale || 1}) translate(${displayPortraitSettings?.offsetX || 0}%, ${-(displayPortraitSettings?.offsetY || 0)}%)`,
+                                    left: '-2%',
+                                    width: '35%',
+                                    clipPath: heroClipPath,
                                 }}
                             >
-                                <HeroPortrait
-                                    imageUrl={displayPortraitImage}
-                                    onImageUpload={onImageUpload}
-                                    crop={displayPortraitSettings?.crop}
-                                    flip={displayPortraitFlip}
-                                    edgeFade={displayPortraitSettings?.fadeAmount ?? 50}
-                                />
+                                <div 
+                                    className="w-full h-full"
+                                    style={{
+                                        transform: `scale(${displayPortraitSettings?.scale || 1}) translate(${displayPortraitSettings?.offsetX || 0}%, ${-(displayPortraitSettings?.offsetY || 0)}%)`,
+                                    }}
+                                >
+                                    <HeroPortrait
+                                        imageUrl={displayPortraitImage}
+                                        onImageUpload={onImageUpload}
+                                        crop={displayPortraitSettings?.crop}
+                                        flip={displayPortraitFlip}
+                                        edgeFade={displayPortraitSettings?.fadeAmount ?? 50}
+                                    />
+                                </div>
                             </div>
                         </div>
                     );
