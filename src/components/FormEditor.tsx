@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
 import { flushSync } from 'react-dom';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, AbilityBlock, AttackBlock, TeamUpBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped } from '../types';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped } from '../types';
 import { loadTemplateFromFile, normalizeHeroData } from '../utils';
 import { Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
 import AutoGrowTextarea from './AutoGrowTextarea';
@@ -214,6 +214,8 @@ const HotkeyField: React.FC<HotkeyFieldProps> = ({ isPC, hotkey, hotkeyConsole, 
         </div>
     )
 );
+
+const blockLabel = (type: PageBlockType): string => type === 'teamup' ? 'team-up' : type;
 
 // Preset banner colors
 const BANNER_PRESETS = [
@@ -981,6 +983,168 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
         }) || [];
         onChange({ ...heroData, additionalPages: newPages });
     };
+
+    // Fields for an ability, attack, team-up or text block, whether it's on the page itself or in a column
+    const renderBlockFields = (page: ContentPage, block: PageBlock, onUpdate: (updates: Partial<PageBlock>) => void) => (
+        <>
+            {block.type === 'ability' && (
+                <div className="space-y-1">
+                    <div className="flex gap-2 items-start">
+                        <IconUpload
+                            icon={block.ability.icon}
+                            onUpload={(url) => onUpdate({ ability: { ...block.ability, icon: url } })}
+                            size="sm"
+                        />
+                        <div className="flex-1 min-w-0 space-y-1">
+                            <input
+                                type="text"
+                                value={block.ability.name}
+                                onChange={(e) => onUpdate({ ability: { ...block.ability, name: e.target.value } })}
+                                placeholder="Ability Name"
+                                className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                                <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={block.ability.hotkey} hotkeyConsole={block.ability.hotkeyConsole} onChange={(field, value) => onUpdate({ ability: { ...block.ability, [field]: value } })} />
+                                <label className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={block.ability.isPassive || false}
+                                        onChange={(e) => onUpdate({ ability: { ...block.ability, isPassive: e.target.checked } })}
+                                        className="w-3 h-3"
+                                    />
+                                    <span className="text-[10px] text-gray-400">Passive</span>
+                                </label>
+                                <label className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={block.ability.isUltimate || false}
+                                        onChange={(e) => onUpdate({ ability: { ...block.ability, isUltimate: e.target.checked } })}
+                                        className="w-3 h-3"
+                                    />
+                                    <span className="text-[10px] text-yellow-400">Ultimate</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <IconSizeControls icon={block.ability.icon} scale={block.ability.iconScale} breakout={block.ability.iconBreakout} flip={block.ability.iconFlip} onChange={(field, value) => onUpdate({ ability: { ...block.ability, [field]: value } })} />
+                    <IconPositionControls icon={block.ability.icon} offset={block.ability.iconOffset} onChange={(iconOffset) => onUpdate({ ability: { ...block.ability, iconOffset } })} />
+                    <ColoredTextarea
+                        value={block.ability.description}
+                        onChange={(val) => onUpdate({ ability: { ...block.ability, description: val } })}
+                        placeholder="Description"
+                        rows={2}
+                    />
+                </div>
+            )}
+
+            {block.type === 'attack' && (
+                <div className="space-y-1">
+                    <div className="flex gap-2 items-start">
+                        <IconUpload
+                            icon={block.attack.icon}
+                            onUpload={(url) => onUpdate({ attack: { ...block.attack, icon: url } })}
+                            size="sm"
+                        />
+                        <div className="flex-1 min-w-0 space-y-1">
+                            <input
+                                type="text"
+                                value={block.attack.name}
+                                onChange={(e) => onUpdate({ attack: { ...block.attack, name: e.target.value } })}
+                                placeholder="Attack Name"
+                                className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
+                            />
+                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={block.attack.hotkey} hotkeyConsole={block.attack.hotkeyConsole} onChange={(field, value) => onUpdate({ attack: { ...block.attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
+                        </div>
+                    </div>
+                    <IconSizeControls icon={block.attack.icon} scale={block.attack.iconScale} breakout={block.attack.iconBreakout} flip={block.attack.iconFlip} onChange={(field, value) => onUpdate({ attack: { ...block.attack, [field]: value } })} />
+                    <IconPositionControls icon={block.attack.icon} offset={block.attack.iconOffset} onChange={(iconOffset) => onUpdate({ attack: { ...block.attack, iconOffset } })} />
+                    <ColoredTextarea
+                        value={block.attack.description}
+                        onChange={(val) => onUpdate({ attack: { ...block.attack, description: val } })}
+                        placeholder="Description"
+                        rows={2}
+                    />
+                </div>
+            )}
+
+            {block.type === 'teamup' && (
+                <div className="space-y-1">
+                    <div className="flex gap-2 items-start">
+                        <IconUpload
+                            icon={block.teamUp.icon}
+                            onUpload={(url) => onUpdate({ teamUp: { ...block.teamUp, icon: url } })}
+                            size="sm"
+                        />
+                        <div className="flex-1 min-w-0 space-y-1">
+                            <input
+                                type="text"
+                                value={block.teamUp.name}
+                                onChange={(e) => onUpdate({ teamUp: { ...block.teamUp, name: e.target.value } })}
+                                placeholder="Team-Up Name"
+                                className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                                <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={block.teamUp.hotkey} hotkeyConsole={block.teamUp.hotkeyConsole} onChange={(field, value) => onUpdate({ teamUp: { ...block.teamUp, [field]: value } })} />
+                                <label className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={block.teamUp.isPassive || false}
+                                        onChange={(e) => onUpdate({ teamUp: { ...block.teamUp, isPassive: e.target.checked } })}
+                                        className="w-3 h-3"
+                                    />
+                                    <span className="text-[10px] text-gray-400">Passive</span>
+                                </label>
+                                <label className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={block.teamUp.isAnchor !== false}
+                                        onChange={(e) => onUpdate({ teamUp: { ...block.teamUp, isAnchor: e.target.checked } })}
+                                        className="w-3 h-3"
+                                    />
+                                    <span className="text-[10px] text-gray-400">Hero is Anchor</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <IconSizeControls icon={block.teamUp.icon} scale={block.teamUp.iconScale} breakout={block.teamUp.iconBreakout} flip={block.teamUp.iconFlip} onChange={(field, value) => onUpdate({ teamUp: { ...block.teamUp, [field]: value } })} />
+                    <IconPositionControls icon={block.teamUp.icon} offset={block.teamUp.iconOffset} onChange={(iconOffset) => onUpdate({ teamUp: { ...block.teamUp, iconOffset } })} />
+                    <ColoredTextarea
+                        value={block.teamUp.description}
+                        onChange={(val) => onUpdate({ teamUp: { ...block.teamUp, description: val } })}
+                        placeholder="Description"
+                        rows={2}
+                    />
+                    <TeamUpHeroesEditor
+                        teamUp={block.teamUp}
+                        heroImage={page.portraitImage || heroData.portraitImage}
+                        heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
+                        heroFlip={isPortraitFlipped(heroData, page)}
+                        onUpdate={(updates) => onUpdate({ teamUp: { ...block.teamUp, ...updates } })}
+                    />
+                </div>
+            )}
+
+            {block.type === 'text' && (
+                <div className="space-y-1">
+                    <select
+                        value={block.size}
+                        onChange={(e) => onUpdate({ size: e.target.value as TextBlock['size'] })}
+                        className="text-xs bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-white"
+                    >
+                        <option value="sm">Small</option>
+                        <option value="md">Medium</option>
+                        <option value="lg">Large</option>
+                    </select>
+                    <ColoredTextarea
+                        value={block.content}
+                        onChange={(val) => onUpdate({ content: val })}
+                        placeholder="Text content..."
+                        rows={3}
+                    />
+                </div>
+            )}
+        </>
+    );
 
     // Update column properties
     const updateColumn = (pageId: string, columnsBlockId: string, columnId: string, updates: Partial<ColumnData>) => {
@@ -2775,7 +2939,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             <div className="flex items-center gap-2">
                                                 {pageDragHandle(blockList, blockIndex)}
                                                 <MoveButtons label={`${block.type} block ${blockIndex + 1}`} index={blockIndex} count={page.blocks?.length ?? 0} onMove={(to) => reorderPageBlocks(page.id, blockIndex, to)} />
-                                                <span className="text-xs font-bold text-marvel-yellow uppercase">{block.type}</span>
+                                                <span className="text-xs font-bold text-marvel-yellow uppercase">{blockLabel(block.type)}</span>
                                             </div>
                                             <button onClick={() => removeBlockFromPage(page.id, block.id)} className="text-red-500 hover:text-red-400 p-1">
                                                 <Trash2 className="w-3 h-3" />
@@ -2805,162 +2969,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                             </div>
                                         )}
 
-                                        {block.type === 'ability' && (
-                                            <div className="space-y-1">
-                                                <div className="flex gap-2 items-start">
-                                                    <IconUpload 
-                                                        icon={(block as AbilityBlock).ability.icon} 
-                                                        onUpload={(url) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, icon: url } })} 
-                                                        size="sm" 
-                                                    />
-                                                    <div className="flex-1 space-y-1">
-                                                        <input
-                                                            type="text"
-                                                            value={(block as AbilityBlock).ability.name}
-                                                            onChange={(e) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, name: e.target.value } })}
-                                                            placeholder="Ability Name"
-                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                        />
-                                                        <div className="flex gap-2">
-                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as AbilityBlock).ability.hotkey} hotkeyConsole={(block as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
-                                                            <label className="flex items-center gap-1 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={(block as AbilityBlock).ability.isPassive || false}
-                                                                    onChange={(e) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, isPassive: e.target.checked } })}
-                                                                    className="w-3 h-3"
-                                                                />
-                                                                <span className="text-[10px] text-gray-400">Passive</span>
-                                                            </label>
-                                                            <label className="flex items-center gap-1 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={(block as AbilityBlock).ability.isUltimate || false}
-                                                                    onChange={(e) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, isUltimate: e.target.checked } })}
-                                                                    className="w-3 h-3"
-                                                                />
-                                                                <span className="text-[10px] text-yellow-400">Ultimate</span>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <IconSizeControls icon={(block as AbilityBlock).ability.icon} scale={(block as AbilityBlock).ability.iconScale} breakout={(block as AbilityBlock).ability.iconBreakout} flip={(block as AbilityBlock).ability.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, [field]: value } })} />
-                                                <IconPositionControls icon={(block as AbilityBlock).ability.icon} offset={(block as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, iconOffset } })} />
-                                                <ColoredTextarea 
-                                                    value={(block as AbilityBlock).ability.description} 
-                                                    onChange={(val) => updateBlock(page.id, block.id, { ability: { ...(block as AbilityBlock).ability, description: val } })} 
-                                                    placeholder="Description" 
-                                                    rows={2} 
-                                                />
-                                            </div>
-                                        )}
-
-                                        {block.type === 'attack' && (
-                                            <div className="space-y-1">
-                                                <div className="flex gap-2 items-start">
-                                                    <IconUpload 
-                                                        icon={(block as AttackBlock).attack.icon} 
-                                                        onUpload={(url) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, icon: url } })} 
-                                                        size="sm" 
-                                                    />
-                                                    <div className="flex-1 space-y-1">
-                                                        <input
-                                                            type="text"
-                                                            value={(block as AttackBlock).attack.name}
-                                                            onChange={(e) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, name: e.target.value } })}
-                                                            placeholder="Attack Name"
-                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                        />
-                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as AttackBlock).attack.hotkey} hotkeyConsole={(block as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
-                                                    </div>
-                                                </div>
-                                                <IconSizeControls icon={(block as AttackBlock).attack.icon} scale={(block as AttackBlock).attack.iconScale} breakout={(block as AttackBlock).attack.iconBreakout} flip={(block as AttackBlock).attack.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, [field]: value } })} />
-                                                <IconPositionControls icon={(block as AttackBlock).attack.icon} offset={(block as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, iconOffset } })} />
-                                                <ColoredTextarea 
-                                                    value={(block as AttackBlock).attack.description} 
-                                                    onChange={(val) => updateBlock(page.id, block.id, { attack: { ...(block as AttackBlock).attack, description: val } })} 
-                                                    placeholder="Description" 
-                                                    rows={2} 
-                                                />
-                                            </div>
-                                        )}
-
-                                        {block.type === 'teamup' && (
-                                            <div className="space-y-1">
-                                                <div className="flex gap-2 items-start">
-                                                    <IconUpload 
-                                                        icon={(block as TeamUpBlock).teamUp.icon} 
-                                                        onUpload={(url) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, icon: url } })} 
-                                                        size="sm" 
-                                                    />
-                                                    <div className="flex-1 space-y-1">
-                                                        <input
-                                                            type="text"
-                                                            value={(block as TeamUpBlock).teamUp.name}
-                                                            onChange={(e) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, name: e.target.value } })}
-                                                            placeholder="Team-Up Name"
-                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-xs text-white"
-                                                        />
-                                                        <div className="flex gap-2">
-                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(block as TeamUpBlock).teamUp.hotkey} hotkeyConsole={(block as TeamUpBlock).teamUp.hotkeyConsole} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
-                                                            <label className="flex items-center gap-1 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={(block as TeamUpBlock).teamUp.isPassive || false}
-                                                                    onChange={(e) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, isPassive: e.target.checked } })}
-                                                                    className="w-3 h-3"
-                                                                />
-                                                                <span className="text-[10px] text-gray-400">Passive</span>
-                                                            </label>
-                                                            <label className="flex items-center gap-1 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={(block as TeamUpBlock).teamUp.isAnchor !== false}
-                                                                    onChange={(e) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, isAnchor: e.target.checked } })}
-                                                                    className="w-3 h-3"
-                                                                />
-                                                                <span className="text-[10px] text-gray-400">Hero is Anchor</span>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <IconSizeControls icon={(block as TeamUpBlock).teamUp.icon} scale={(block as TeamUpBlock).teamUp.iconScale} breakout={(block as TeamUpBlock).teamUp.iconBreakout} flip={(block as TeamUpBlock).teamUp.iconFlip} onChange={(field, value) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, [field]: value } })} />
-                                                <IconPositionControls icon={(block as TeamUpBlock).teamUp.icon} offset={(block as TeamUpBlock).teamUp.iconOffset} onChange={(iconOffset) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, iconOffset } })} />
-                                                <ColoredTextarea 
-                                                    value={(block as TeamUpBlock).teamUp.description} 
-                                                    onChange={(val) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, description: val } })} 
-                                                    placeholder="Description" 
-                                                    rows={2} 
-                                                />
-                                                <TeamUpHeroesEditor
-                                                    teamUp={(block as TeamUpBlock).teamUp}
-                                                    heroImage={page.portraitImage || heroData.portraitImage}
-                                                    heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
-                                                    heroFlip={isPortraitFlipped(heroData, page)}
-                                                    onUpdate={(updates) => updateBlock(page.id, block.id, { teamUp: { ...(block as TeamUpBlock).teamUp, ...updates } })}
-                                                />
-                                            </div>
-                                        )}
-
-                                        {block.type === 'text' && (
-                                            <div className="space-y-1">
-                                                <select
-                                                    value={(block as TextBlock).size}
-                                                    onChange={(e) => updateBlock(page.id, block.id, { size: e.target.value as TextBlock['size'] })}
-                                                    className="text-xs bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-white"
-                                                >
-                                                    <option value="sm">Small</option>
-                                                    <option value="md">Medium</option>
-                                                    <option value="lg">Large</option>
-                                                </select>
-                                                <ColoredTextarea 
-                                                    value={(block as TextBlock).content} 
-                                                    onChange={(val) => updateBlock(page.id, block.id, { content: val })} 
-                                                    placeholder="Text content..." 
-                                                    rows={3} 
-                                                />
-                                            </div>
-                                        )}
+                                        {renderBlockFields(page, block, (updates) => updateBlock(page.id, block.id, updates))}
 
                                         {block.type === 'divider' && (
                                             <p className="text-xs text-gray-500 italic">Horizontal divider line</p>
@@ -3018,14 +3027,13 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                     <div className="flex items-center gap-2">
                                                                         {pageDragHandle(columnList, colBlockIndex)}
                                                                         <MoveButtons label={`${colBlock.type} ${colBlockIndex + 1} in column ${colIndex + 1}`} index={colBlockIndex} count={column.blocks.length} onMove={(to) => moveColumnBlock(page.id, column.id, colBlockIndex, column.id, to)} />
-                                                                        <span className="text-[10px] text-marvel-yellow">{colBlock.type}</span>
+                                                                        <span className="text-xs font-bold text-marvel-yellow uppercase">{blockLabel(colBlock.type)}</span>
                                                                     </div>
                                                                     <button onClick={() => removeBlockFromColumn(page.id, block.id, column.id, colBlock.id)} className="text-red-500 hover:text-red-400">
                                                                         <Trash2 className="w-2.5 h-2.5" />
                                                                     </button>
                                                                 </div>
                                                                 
-                                                                {/* Simplified inline editors for column blocks */}
                                                                 {colBlock.type === 'header' && (
                                                                     <input
                                                                         type="text"
@@ -3035,116 +3043,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                                                         className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
                                                                     />
                                                                 )}
-                                                                {colBlock.type === 'ability' && (
-                                                                    <div className="space-y-0.5">
-                                                                        <div className="flex gap-1 items-start">
-                                                                            <IconUpload 
-                                                                                icon={(colBlock as AbilityBlock).ability.icon} 
-                                                                                onUpload={(url) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, icon: url } })} 
-                                                                                size="sm" 
-                                                                            />
-                                                                            <input
-                                                                                type="text"
-                                                                                value={(colBlock as AbilityBlock).ability.name}
-                                                                                onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, name: e.target.value } })}
-                                                                                placeholder="Name"
-                                                                                className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
-                                                                            />
-                                                                        </div>
-                                                                        <IconSizeControls icon={(colBlock as AbilityBlock).ability.icon} scale={(colBlock as AbilityBlock).ability.iconScale} breakout={(colBlock as AbilityBlock).ability.iconBreakout} flip={(colBlock as AbilityBlock).ability.iconFlip} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
-                                                                        <IconPositionControls icon={(colBlock as AbilityBlock).ability.icon} offset={(colBlock as AbilityBlock).ability.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, iconOffset } })} />
-                                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AbilityBlock).ability.hotkey} hotkeyConsole={(colBlock as AbilityBlock).ability.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, [field]: value } })} />
-                                                                        <AutoGrowTextarea
-                                                                            value={(colBlock as AbilityBlock).ability.description}
-                                                                            onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { ability: { ...(colBlock as AbilityBlock).ability, description: e.target.value } })}
-                                                                            placeholder="Description"
-                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
-                                                                            rows={2}
-                                                                        />
-                                                                    </div>
-                                                                )}
-                                                                {colBlock.type === 'attack' && (
-                                                                    <div className="space-y-0.5">
-                                                                        <div className="flex gap-1 items-start">
-                                                                            <IconUpload 
-                                                                                icon={(colBlock as AttackBlock).attack.icon} 
-                                                                                onUpload={(url) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, icon: url } })} 
-                                                                                size="sm" 
-                                                                            />
-                                                                            <input
-                                                                                type="text"
-                                                                                value={(colBlock as AttackBlock).attack.name}
-                                                                                onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, name: e.target.value } })}
-                                                                                placeholder="Name"
-                                                                                className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
-                                                                            />
-                                                                        </div>
-                                                                        <IconSizeControls icon={(colBlock as AttackBlock).attack.icon} scale={(colBlock as AttackBlock).attack.iconScale} breakout={(colBlock as AttackBlock).attack.iconBreakout} flip={(colBlock as AttackBlock).attack.iconFlip} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} />
-                                                                        <IconPositionControls icon={(colBlock as AttackBlock).attack.icon} offset={(colBlock as AttackBlock).attack.iconOffset} onChange={(iconOffset) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, iconOffset } })} />
-                                                                        <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={(colBlock as AttackBlock).attack.hotkey} hotkeyConsole={(colBlock as AttackBlock).attack.hotkeyConsole} onChange={(field, value) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, [field]: value } })} options={CONSOLE_ATTACK_OPTIONS} />
-                                                                        <AutoGrowTextarea
-                                                                            value={(colBlock as AttackBlock).attack.description}
-                                                                            onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { attack: { ...(colBlock as AttackBlock).attack, description: e.target.value } })}
-                                                                            placeholder="Description"
-                                                                            className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
-                                                                            rows={2}
-                                                                        />
-                                                                    </div>
-                                                                )}
-                                                                {colBlock.type === 'teamup' && (() => {
-                                                                    const teamUp = (colBlock as TeamUpBlock).teamUp;
-                                                                    const patch = (updates: Partial<TeamUpAbility>) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { teamUp: { ...teamUp, ...updates } });
-                                                                    return (
-                                                                        <div className="space-y-0.5">
-                                                                            <div className="flex gap-1 items-start">
-                                                                                <IconUpload icon={teamUp.icon} onUpload={(url) => patch({ icon: url })} size="sm" />
-                                                                                <input
-                                                                                    type="text"
-                                                                                    value={teamUp.name}
-                                                                                    onChange={(e) => patch({ name: e.target.value })}
-                                                                                    placeholder="Name"
-                                                                                    className="flex-1 bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white"
-                                                                                />
-                                                                            </div>
-                                                                            <IconSizeControls icon={teamUp.icon} scale={teamUp.iconScale} breakout={teamUp.iconBreakout} flip={teamUp.iconFlip} onChange={(field, value) => patch({ [field]: value })} />
-                                                                            <IconPositionControls icon={teamUp.icon} offset={teamUp.iconOffset} onChange={(iconOffset) => patch({ iconOffset })} />
-                                                                            <HotkeyField isPC={displaySettings.controlScheme === 'PC'} hotkey={teamUp.hotkey} hotkeyConsole={teamUp.hotkeyConsole} onChange={(field, value) => patch({ [field]: value })} />
-                                                                            <div className="flex gap-3">
-                                                                                <label className="flex items-center gap-1 cursor-pointer">
-                                                                                    <input type="checkbox" checked={teamUp.isPassive || false} onChange={(e) => patch({ isPassive: e.target.checked })} className="w-3 h-3" />
-                                                                                    <span className="text-[10px] text-gray-400">Passive</span>
-                                                                                </label>
-                                                                                <label className="flex items-center gap-1 cursor-pointer">
-                                                                                    <input type="checkbox" checked={teamUp.isAnchor !== false} onChange={(e) => patch({ isAnchor: e.target.checked })} className="w-3 h-3" />
-                                                                                    <span className="text-[10px] text-gray-400">Hero is Anchor</span>
-                                                                                </label>
-                                                                            </div>
-                                                                            <AutoGrowTextarea
-                                                                                value={teamUp.description}
-                                                                                onChange={(e) => patch({ description: e.target.value })}
-                                                                                placeholder="Description"
-                                                                                className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
-                                                                                rows={2}
-                                                                            />
-                                                                            <TeamUpHeroesEditor
-                                                                                teamUp={teamUp}
-                                                                                heroImage={page.portraitImage || heroData.portraitImage}
-                                                                                heroCrop={(page.portraitSettings || heroData.portraitSettings)?.crop}
-                                                                                heroFlip={isPortraitFlipped(heroData, page)}
-                                                                                onUpdate={patch}
-                                                                            />
-                                                                        </div>
-                                                                    );
-                                                                })()}
-                                                                {colBlock.type === 'text' && (
-                                                                    <AutoGrowTextarea
-                                                                        value={(colBlock as TextBlock).content}
-                                                                        onChange={(e) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, { content: e.target.value })}
-                                                                        placeholder="Text"
-                                                                        className="w-full bg-marvel-dark border border-marvel-border rounded px-1 py-0.5 text-[10px] text-white min-h-[38px]"
-                                                                        rows={2}
-                                                                    />
-                                                                )}
+                                                                {renderBlockFields(page, colBlock, (updates) => updateColumnBlock(page.id, block.id, column.id, colBlock.id, updates))}
                                                             </div>
                                                         ))}
                                                     </div>

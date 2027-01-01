@@ -259,7 +259,7 @@ export interface TextSegment {
 
 export const parseColoredText = (text: string): TextSegment[] => {
     const segments: TextSegment[] = [];
-    const regex = /\[(green|blue|orange)\](.*?)\[\/\1\]/gi;
+    const regex = /\[(green|blue|orange)\]([\s\S]*?)\[\/\1\]/gi;
     
     let lastIndex = 0;
     let match;

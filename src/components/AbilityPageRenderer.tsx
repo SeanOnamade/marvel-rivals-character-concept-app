@@ -90,7 +90,7 @@ const ColoredText: React.FC<ColoredTextProps> = ({ text, className = '' }) => {
     const segments = parseColoredText(text);
     
     return (
-        <span className={className}>
+        <span className={`whitespace-pre-line ${className}`}>
             {segments.map((segment, idx) => (
                 segment.color ? (
                     <span key={idx} style={{ color: segment.color }}>{segment.text}</span>
