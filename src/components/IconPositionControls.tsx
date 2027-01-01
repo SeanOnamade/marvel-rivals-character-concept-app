@@ -1,5 +1,6 @@
 import React from 'react';
 import { IconOffset } from '../types';
+import NumberField from './NumberField';
 
 const MAX_OFFSET = 50;
 
@@ -31,7 +32,7 @@ const IconPositionControls: React.FC<IconPositionControlsProps> = ({ icon, offse
                     className="flex-1 min-w-0 h-4"
                     aria-label="Icon horizontal position"
                 />
-                <span className="w-8 text-right">{x}px</span>
+                <NumberField label="Icon horizontal position" unit="px" min={-MAX_OFFSET} max={MAX_OFFSET} value={x} onChange={(value) => onChange({ x: value, y })} className="w-8 text-[10px]" />
             </label>
             <label className="flex items-center gap-1 flex-1 min-w-0" title="Move icon up / down">
                 <span>Y</span>
@@ -45,7 +46,7 @@ const IconPositionControls: React.FC<IconPositionControlsProps> = ({ icon, offse
                     className="flex-1 min-w-0 h-4"
                     aria-label="Icon vertical position"
                 />
-                <span className="w-8 text-right">{up}px</span>
+                <NumberField label="Icon vertical position" unit="px" min={-MAX_OFFSET} max={MAX_OFFSET} value={up} onChange={(value) => onChange({ x, y: 0 - value })} className="w-8 text-[10px]" />
             </label>
             <button
                 type="button"

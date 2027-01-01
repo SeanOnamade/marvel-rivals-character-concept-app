@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
 import CropClipboardButtons from './CropClipboardButtons';
+import NumberField from './NumberField';
 
 interface CropBounds {
     top: number;    // 0-100 percentage from top
@@ -18,6 +19,8 @@ interface ImageCropEditorProps {
 }
 
 const NO_CROP: CropBounds = { top: 0, left: 0, right: 0, bottom: 0 };
+const MIN_VISIBLE = 10; // Percentage of the image that always stays visible
+const CROP_EDGES = [['Top', 'top', 'bottom'], ['Left', 'left', 'right'], ['Right', 'right', 'left'], ['Bottom', 'bottom', 'top']] as const;
 
 const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
     imageUrl,
@@ -65,32 +68,32 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
 
         switch (dragging) {
             case 'top':
-                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - 10, startCrop.top + deltaY));
+                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - MIN_VISIBLE, startCrop.top + deltaY));
                 break;
             case 'bottom':
-                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - 10, startCrop.bottom - deltaY));
+                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - MIN_VISIBLE, startCrop.bottom - deltaY));
                 break;
             case 'left':
-                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - 10, startCrop.left + deltaX));
+                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - MIN_VISIBLE, startCrop.left + deltaX));
                 break;
             case 'right':
-                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - 10, startCrop.right - deltaX));
+                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - MIN_VISIBLE, startCrop.right - deltaX));
                 break;
             case 'top-left':
-                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - 10, startCrop.top + deltaY));
-                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - 10, startCrop.left + deltaX));
+                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - MIN_VISIBLE, startCrop.top + deltaY));
+                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - MIN_VISIBLE, startCrop.left + deltaX));
                 break;
             case 'top-right':
-                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - 10, startCrop.top + deltaY));
-                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - 10, startCrop.right - deltaX));
+                newCrop.top = Math.max(0, Math.min(100 - newCrop.bottom - MIN_VISIBLE, startCrop.top + deltaY));
+                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - MIN_VISIBLE, startCrop.right - deltaX));
                 break;
             case 'bottom-left':
-                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - 10, startCrop.bottom - deltaY));
-                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - 10, startCrop.left + deltaX));
+                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - MIN_VISIBLE, startCrop.bottom - deltaY));
+                newCrop.left = Math.max(0, Math.min(100 - newCrop.right - MIN_VISIBLE, startCrop.left + deltaX));
                 break;
             case 'bottom-right':
-                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - 10, startCrop.bottom - deltaY));
-                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - 10, startCrop.right - deltaX));
+                newCrop.bottom = Math.max(0, Math.min(100 - newCrop.top - MIN_VISIBLE, startCrop.bottom - deltaY));
+                newCrop.right = Math.max(0, Math.min(100 - newCrop.left - MIN_VISIBLE, startCrop.right - deltaX));
                 break;
         }
 
@@ -139,7 +142,7 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
             <div className="bg-gray-900 rounded-lg p-6 max-w-2xl w-full mx-4 my-auto">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-white">Crop Image</h3>
-                    <p className="text-sm text-gray-400">Drag the handles to crop</p>
+                    <p className="text-sm text-gray-400">Drag the handles or type values below</p>
                 </div>
 
                 {/* Centering wrapper for the image container */}
@@ -273,12 +276,23 @@ const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
                 </div>
                 </div>
 
-                {/* Crop values display */}
+                {/* Crop values */}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-sm text-gray-400">
-                    <span>Top: {crop.top.toFixed(0)}%</span>
-                    <span>Left: {crop.left.toFixed(0)}%</span>
-                    <span>Right: {crop.right.toFixed(0)}%</span>
-                    <span>Bottom: {crop.bottom.toFixed(0)}%</span>
+                    {CROP_EDGES.map(([label, edge, opposite]) => (
+                        <span key={edge} className="flex items-center gap-1.5">
+                            {label}
+                            <NumberField
+                                label={`${label} crop`}
+                                unit="%"
+                                min={0}
+                                max={100 - MIN_VISIBLE - crop[opposite]}
+                                decimals={1}
+                                value={crop[edge]}
+                                onChange={(value) => setCrop({ ...crop, [edge]: value })}
+                                className="w-14 text-sm"
+                            />
+                        </span>
+                    ))}
                     <div className="flex gap-2">
                         <CropClipboardButtons crop={mirror(crop)} onPaste={(pasted) => setCrop(mirror(pasted))} />
                     </div>

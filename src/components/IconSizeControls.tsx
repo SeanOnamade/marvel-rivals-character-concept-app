@@ -1,5 +1,6 @@
 import React from 'react';
 import FlipButton from './FlipButton';
+import NumberField from './NumberField';
 
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 4;
@@ -30,7 +31,7 @@ const IconSizeControls: React.FC<IconSizeControlsProps> = ({ icon, scale = 1, br
                     className="flex-1 min-w-0 h-4"
                     aria-label="Icon size"
                 />
-                <span className="w-8 text-right">{scale}x</span>
+                <NumberField label="Icon size" unit="x" min={MIN_SCALE} max={MAX_SCALE} step={0.1} decimals={2} value={scale} onChange={(value) => onChange('iconScale', value)} className="w-8 text-[10px]" />
             </label>
             <FlipButton flipped={flip} onChange={(value) => onChange('iconFlip', value)} size="xs" />
             <label className="flex items-center gap-1" title="Icon breaks out of container">

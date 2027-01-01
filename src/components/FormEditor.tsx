@@ -14,6 +14,8 @@ import IconSizeControls from './IconSizeControls';
 import FlipButton from './FlipButton';
 import DifficultyStars from './DifficultyStars';
 import MoveButtons from './MoveButtons';
+import NumberField from './NumberField';
+import SliderField from './SliderField';
 import TeamUpHeroesEditor from './TeamUpHeroesEditor';
 import SaveTemplateButton from './SaveTemplateButton';
 
@@ -268,13 +270,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
     const [showSuccessToast, setShowSuccessToast] = useState(false);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [backgroundsToShow, setBackgroundsToShow] = useState(6);
-    const [zoomInputValue, setZoomInputValue] = useState(String(previewScale));
     
-    // Sync zoom input when slider changes
-    useEffect(() => {
-        setZoomInputValue(String(previewScale));
-    }, [previewScale]);
-
     const applyPreset = (newHeroData: HeroData, newDisplaySettings: DisplaySettings) => {
         if (onBatchChange) {
             onBatchChange(newHeroData, newDisplaySettings);
@@ -1326,7 +1322,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                 {/* Preview Zoom */}
                 <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
-                        <label className="text-sm font-medium">Preview Zoom: {previewScale}%</label>
+                        <label className="text-sm font-medium">Preview Zoom</label>
                         {previewScale !== 75 && (
                             <button
                                 onClick={() => onPreviewScaleChange(75)}
@@ -1344,31 +1340,10 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             step="1"
                             value={previewScale}
                             onChange={(e) => onPreviewScaleChange(parseInt(e.target.value))}
+                            aria-label="Preview Zoom"
                             className="flex-1"
                         />
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            value={zoomInputValue}
-                            onChange={(e) => setZoomInputValue(e.target.value)}
-                            onBlur={() => {
-                                const val = parseInt(zoomInputValue);
-                                if (isNaN(val) || val < 25) {
-                                    onPreviewScaleChange(25);
-                                } else if (val > 150) {
-                                    onPreviewScaleChange(150);
-                                } else {
-                                    onPreviewScaleChange(val);
-                                }
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
-                            className="w-14 bg-marvel-metal border border-marvel-border rounded px-2 py-1 text-sm text-white text-center"
-                        />
-                        <span className="text-sm text-gray-400">%</span>
+                        <NumberField label="Preview Zoom" unit="%" min={25} max={150} value={previewScale} onChange={onPreviewScaleChange} className="w-14 text-sm" />
                     </div>
                 </div>
 
@@ -1555,28 +1530,28 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
                 {/* Content Vertical Offset */}
                 <div className="mb-4">
-                    <label className="block text-sm font-medium mb-2">Content Vertical Offset: {displaySettings.contentOffsetY || 0}px</label>
-                    <input
-                        type="range"
-                        min="-100"
-                        max="100"
+                    <SliderField
+                        label="Content Vertical Offset"
+                        unit="px"
+                        size="lg"
+                        min={-100}
+                        max={100}
                         value={displaySettings.contentOffsetY || 0}
-                        onChange={(e) => updateDisplaySetting('contentOffsetY', parseInt(e.target.value))}
-                        className="w-full"
+                        onChange={(value) => updateDisplaySetting('contentOffsetY', value)}
                     />
                     <p className="text-xs text-gray-500 mt-1">Move content sections up (positive) or down (negative) to fit more text</p>
                 </div>
 
                 {/* Ability Spacing */}
                 <div className="mb-4">
-                    <label className="block text-sm font-medium mb-2">Ability Spacing: {displaySettings.abilitySpacing ?? 16}px</label>
-                    <input
-                        type="range"
-                        min="0"
-                        max="24"
+                    <SliderField
+                        label="Ability Spacing"
+                        unit="px"
+                        size="lg"
+                        min={0}
+                        max={24}
                         value={displaySettings.abilitySpacing ?? 16}
-                        onChange={(e) => updateDisplaySetting('abilitySpacing', parseInt(e.target.value))}
-                        className="w-full"
+                        onChange={(value) => updateDisplaySetting('abilitySpacing', value)}
                     />
                     <p className="text-xs text-gray-500 mt-1">Reduce spacing to fit more abilities on the page</p>
                 </div>
@@ -1619,45 +1594,31 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     </label>
                     {displaySettings.showRoleBadge && (
                         <div className="space-y-3 mt-3 p-3 bg-marvel-dark/50 rounded border border-marvel-border">
-                            <div>
-                                <label htmlFor="role-badge-scale" className="block text-xs text-gray-400 mb-1">Role Icon Size: {roleBadgeSettings.scale.toFixed(1)}x</label>
-                                <input
-                                    id="role-badge-scale"
-                                    type="range"
-                                    min="0.5"
-                                    max="3"
-                                    step="0.1"
-                                    value={roleBadgeSettings.scale}
-                                    onChange={(e) => updateRoleBadgeSettings({ scale: Number(e.target.value) })}
-                                    className="w-full"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="role-badge-x" className="block text-xs text-gray-400 mb-1">Horizontal: {roleBadgeSettings.offsetX}px</label>
-                                <input
-                                    id="role-badge-x"
-                                    type="range"
-                                    min="-50"
-                                    max="50"
-                                    step="1"
-                                    value={roleBadgeSettings.offsetX}
-                                    onChange={(e) => updateRoleBadgeSettings({ offsetX: Number(e.target.value) })}
-                                    className="w-full"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="role-badge-y" className="block text-xs text-gray-400 mb-1">Vertical: {roleBadgeSettings.offsetY}px</label>
-                                <input
-                                    id="role-badge-y"
-                                    type="range"
-                                    min="-50"
-                                    max="50"
-                                    step="1"
-                                    value={roleBadgeSettings.offsetY}
-                                    onChange={(e) => updateRoleBadgeSettings({ offsetY: Number(e.target.value) })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="Role Icon Size"
+                                unit="x"
+                                min={0.5}
+                                max={3}
+                                step={0.1}
+                                value={roleBadgeSettings.scale}
+                                onChange={(value) => updateRoleBadgeSettings({ scale: value })}
+                            />
+                            <SliderField
+                                label="Horizontal"
+                                unit="px"
+                                min={-50}
+                                max={50}
+                                value={roleBadgeSettings.offsetX}
+                                onChange={(value) => updateRoleBadgeSettings({ offsetX: value })}
+                            />
+                            <SliderField
+                                label="Vertical"
+                                unit="px"
+                                min={-50}
+                                max={50}
+                                value={roleBadgeSettings.offsetY}
+                                onChange={(value) => updateRoleBadgeSettings({ offsetY: value })}
+                            />
                             <button
                                 type="button"
                                 onClick={() => updateDisplaySetting('roleBadgeSettings', undefined)}
@@ -1764,82 +1725,66 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     
                     {heroImageExpanded && (
                     <div className="space-y-3 mt-3">
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Scale: {(heroData.portraitSettings?.scale || 1).toFixed(1)}x</label>
-                            <input
-                                type="range"
-                                min="0.5"
-                                max="3"
-                                step="0.1"
-                                value={heroData.portraitSettings?.scale || 1}
-                                onChange={(e) => updateField('portraitSettings', { 
-                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
-                                    scale: parseFloat(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Scale"
+                            unit="x"
+                            min={0.5}
+                            max={3}
+                            step={0.1}
+                            value={heroData.portraitSettings?.scale || 1}
+                            onChange={(value) => updateField('portraitSettings', {
+                                ...heroData.portraitSettings || getDefaultPortraitSettings(),
+                                scale: value
+                            })}
+                        />
                         
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Horizontal: {heroData.portraitSettings?.offsetX || 0}%</label>
-                            <input
-                                type="range"
-                                min="-50"
-                                max="50"
-                                value={heroData.portraitSettings?.offsetX || 0}
-                                onChange={(e) => updateField('portraitSettings', { 
-                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
-                                    offsetX: parseInt(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Horizontal"
+                            unit="%"
+                            min={-50}
+                            max={50}
+                            value={heroData.portraitSettings?.offsetX || 0}
+                            onChange={(value) => updateField('portraitSettings', {
+                                ...heroData.portraitSettings || getDefaultPortraitSettings(),
+                                offsetX: value
+                            })}
+                        />
                         
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Vertical: {heroData.portraitSettings?.offsetY || 0}%</label>
-                            <input
-                                type="range"
-                                min="-50"
-                                max="50"
-                                value={heroData.portraitSettings?.offsetY || 0}
-                                onChange={(e) => updateField('portraitSettings', { 
-                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
-                                    offsetY: parseInt(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Vertical"
+                            unit="%"
+                            min={-50}
+                            max={50}
+                            value={heroData.portraitSettings?.offsetY || 0}
+                            onChange={(value) => updateField('portraitSettings', {
+                                ...heroData.portraitSettings || getDefaultPortraitSettings(),
+                                offsetY: value
+                            })}
+                        />
                         
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Edge Fade: {heroData.portraitSettings?.fadeAmount ?? 50}%</label>
-                            <input
-                                type="range"
-                                min="0"
-                                max="100"
-                                value={heroData.portraitSettings?.fadeAmount ?? 50}
-                                onChange={(e) => updateField('portraitSettings', { 
-                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
-                                    fadeAmount: parseInt(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Edge Fade"
+                            unit="%"
+                            min={0}
+                            max={100}
+                            value={heroData.portraitSettings?.fadeAmount ?? 50}
+                            onChange={(value) => updateField('portraitSettings', {
+                                ...heroData.portraitSettings || getDefaultPortraitSettings(),
+                                fadeAmount: value
+                            })}
+                        />
                         
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Right Fade: {heroData.portraitSettings?.rightFade ?? 0}%</label>
-                            <input
-                                type="range"
-                                min="0"
-                                max="100"
-                                value={heroData.portraitSettings?.rightFade ?? 0}
-                                onChange={(e) => updateField('portraitSettings', { 
-                                    ...heroData.portraitSettings || getDefaultPortraitSettings(), 
-                                    rightFade: parseInt(e.target.value) 
-                                })}
-                                aria-label="Right Fade"
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Right Fade"
+                            unit="%"
+                            min={0}
+                            max={100}
+                            value={heroData.portraitSettings?.rightFade ?? 0}
+                            onChange={(value) => updateField('portraitSettings', {
+                                ...heroData.portraitSettings || getDefaultPortraitSettings(),
+                                rightFade: value
+                            })}
+                        />
                         
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input
@@ -1881,35 +1826,29 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     
                     {heroNameExpanded && (
                     <div className="space-y-3 mt-3">
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Horizontal: {heroData.heroInfoSettings?.offsetX || 0}px</label>
-                            <input
-                                type="range"
-                                min="-100"
-                                max="100"
-                                value={heroData.heroInfoSettings?.offsetX || 0}
-                                onChange={(e) => updateField('heroInfoSettings', { 
-                                    ...heroData.heroInfoSettings || getDefaultHeroInfoSettings(), 
-                                    offsetX: parseInt(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Horizontal"
+                            unit="px"
+                            min={-100}
+                            max={100}
+                            value={heroData.heroInfoSettings?.offsetX || 0}
+                            onChange={(value) => updateField('heroInfoSettings', {
+                                ...heroData.heroInfoSettings || getDefaultHeroInfoSettings(),
+                                offsetX: value
+                            })}
+                        />
                         
-                        <div>
-                            <label className="block text-xs text-gray-400 mb-1">Vertical: {heroData.heroInfoSettings?.offsetY || 0}px</label>
-                            <input
-                                type="range"
-                                min="-200"
-                                max="200"
-                                value={heroData.heroInfoSettings?.offsetY || 0}
-                                onChange={(e) => updateField('heroInfoSettings', { 
-                                    ...heroData.heroInfoSettings || getDefaultHeroInfoSettings(), 
-                                    offsetY: parseInt(e.target.value) 
-                                })}
-                                className="w-full"
-                            />
-                        </div>
+                        <SliderField
+                            label="Vertical"
+                            unit="px"
+                            min={-200}
+                            max={200}
+                            value={heroData.heroInfoSettings?.offsetY || 0}
+                            onChange={(value) => updateField('heroInfoSettings', {
+                                ...heroData.heroInfoSettings || getDefaultHeroInfoSettings(),
+                                offsetY: value
+                            })}
+                        />
                         
                         <button
                             onClick={() => updateField('heroInfoSettings', getDefaultHeroInfoSettings())}
@@ -1963,73 +1902,54 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     
                     {foldExpanded && (
                         <div className="space-y-3 mt-3">
-                            <div>
-                                <label className="block text-xs text-gray-400 mb-1">
-                                    Start Y: {displaySettings.foldSettings?.startY ?? 70}%
-                                </label>
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="90"
-                                    value={displaySettings.foldSettings?.startY ?? 70}
-                                    onChange={(e) => updateDisplaySetting('foldSettings', {
-                                        ...displaySettings.foldSettings || getDefaultFoldSettings(),
-                                        startY: Number(e.target.value)
-                                    })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="Start Y"
+                                unit="%"
+                                min={0}
+                                max={90}
+                                value={displaySettings.foldSettings?.startY ?? 70}
+                                onChange={(value) => updateDisplaySetting('foldSettings', {
+                                    ...displaySettings.foldSettings || getDefaultFoldSettings(),
+                                    startY: value
+                                })}
+                            />
                             
-                            <div>
-                                <label className="block text-xs text-gray-400 mb-1">
-                                    End X: {displaySettings.foldSettings?.endX ?? 75}%
-                                </label>
-                                <input
-                                    type="range"
-                                    min="20"
-                                    max="100"
-                                    value={displaySettings.foldSettings?.endX ?? 75}
-                                    onChange={(e) => updateDisplaySetting('foldSettings', {
-                                        ...displaySettings.foldSettings || getDefaultFoldSettings(),
-                                        endX: Number(e.target.value)
-                                    })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="End X"
+                                unit="%"
+                                min={20}
+                                max={100}
+                                value={displaySettings.foldSettings?.endX ?? 75}
+                                onChange={(value) => updateDisplaySetting('foldSettings', {
+                                    ...displaySettings.foldSettings || getDefaultFoldSettings(),
+                                    endX: value
+                                })}
+                            />
                             
-                            <div>
-                                <label className="block text-xs text-gray-400 mb-1">
-                                    Thickness: {displaySettings.foldSettings?.thickness ?? 5}%
-                                </label>
-                                <input
-                                    type="range"
-                                    min="1"
-                                    max="20"
-                                    value={displaySettings.foldSettings?.thickness ?? 5}
-                                    onChange={(e) => updateDisplaySetting('foldSettings', {
-                                        ...displaySettings.foldSettings || getDefaultFoldSettings(),
-                                        thickness: Number(e.target.value)
-                                    })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="Thickness"
+                                unit="%"
+                                min={1}
+                                max={20}
+                                value={displaySettings.foldSettings?.thickness ?? 5}
+                                onChange={(value) => updateDisplaySetting('foldSettings', {
+                                    ...displaySettings.foldSettings || getDefaultFoldSettings(),
+                                    thickness: value
+                                })}
+                            />
                             
-                            <div>
-                                <label className="block text-xs text-gray-400 mb-1">
-                                    Brightness: {(displaySettings.foldSettings?.brightness ?? 1.3).toFixed(2)}x
-                                </label>
-                                <input
-                                    type="range"
-                                    min="100"
-                                    max="150"
-                                    value={(displaySettings.foldSettings?.brightness ?? 1.3) * 100}
-                                    onChange={(e) => updateDisplaySetting('foldSettings', {
-                                        ...displaySettings.foldSettings || getDefaultFoldSettings(),
-                                        brightness: Number(e.target.value) / 100
-                                    })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="Brightness"
+                                unit="x"
+                                min={1}
+                                max={1.5}
+                                step={0.01}
+                                value={displaySettings.foldSettings?.brightness ?? 1.3}
+                                onChange={(value) => updateDisplaySetting('foldSettings', {
+                                    ...displaySettings.foldSettings || getDefaultFoldSettings(),
+                                    brightness: value
+                                })}
+                            />
                             
                             <button
                                 onClick={() => updateDisplaySetting('foldSettings', getDefaultFoldSettings())}
@@ -2071,66 +1991,54 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             
                             {imageBannerExpanded && (
                                 <div className="space-y-3 mt-3">
-                                    <div>
-                                        <label className="text-xs text-gray-400">Fold X: {displaySettings.imageBannerSettings?.foldOffsetX || 0}px</label>
-                                        <input
-                                            type="range"
-                                            min="-50"
-                                            max="50"
-                                            value={displaySettings.imageBannerSettings?.foldOffsetX || 0}
-                                            onChange={(e) => updateDisplaySetting('imageBannerSettings', {
-                                                ...displaySettings.imageBannerSettings,
-                                                foldOffsetX: parseInt(e.target.value),
-                                            })}
-                                            className="w-full"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Fold X"
+                                        unit="px"
+                                        min={-50}
+                                        max={50}
+                                        value={displaySettings.imageBannerSettings?.foldOffsetX || 0}
+                                        onChange={(value) => updateDisplaySetting('imageBannerSettings', {
+                                            ...displaySettings.imageBannerSettings,
+                                            foldOffsetX: value,
+                                        })}
+                                    />
                                     
-                                    <div>
-                                        <label className="text-xs text-gray-400">Fold Y: {displaySettings.imageBannerSettings?.foldOffsetY || 0}px</label>
-                                        <input
-                                            type="range"
-                                            min="-50"
-                                            max="50"
-                                            value={displaySettings.imageBannerSettings?.foldOffsetY || 0}
-                                            onChange={(e) => updateDisplaySetting('imageBannerSettings', {
-                                                ...displaySettings.imageBannerSettings,
-                                                foldOffsetY: parseInt(e.target.value),
-                                            })}
-                                            className="w-full"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Fold Y"
+                                        unit="px"
+                                        min={-50}
+                                        max={50}
+                                        value={displaySettings.imageBannerSettings?.foldOffsetY || 0}
+                                        onChange={(value) => updateDisplaySetting('imageBannerSettings', {
+                                            ...displaySettings.imageBannerSettings,
+                                            foldOffsetY: value,
+                                        })}
+                                    />
                                     
-                                    <div>
-                                        <label className="text-xs text-gray-400">Fold Rotation: {displaySettings.imageBannerSettings?.foldRotation || 0.5}°</label>
-                                        <input
-                                            type="range"
-                                            min="-5"
-                                            max="5"
-                                            step="0.5"
-                                            value={displaySettings.imageBannerSettings?.foldRotation || 0.5}
-                                            onChange={(e) => updateDisplaySetting('imageBannerSettings', {
-                                                ...displaySettings.imageBannerSettings,
-                                                foldRotation: parseFloat(e.target.value),
-                                            })}
-                                            className="w-full"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Fold Rotation"
+                                        unit="°"
+                                        min={-5}
+                                        max={5}
+                                        step={0.5}
+                                        value={displaySettings.imageBannerSettings?.foldRotation ?? 0.5}
+                                        onChange={(value) => updateDisplaySetting('imageBannerSettings', {
+                                            ...displaySettings.imageBannerSettings,
+                                            foldRotation: value,
+                                        })}
+                                    />
                                     
-                                    <div>
-                                        <label className="text-xs text-gray-400">Banner X: {displaySettings.imageBannerSettings?.bannerOffsetX || 0}px</label>
-                                        <input
-                                            type="range"
-                                            min="-50"
-                                            max="50"
-                                            value={displaySettings.imageBannerSettings?.bannerOffsetX || 0}
-                                            onChange={(e) => updateDisplaySetting('imageBannerSettings', {
-                                                ...displaySettings.imageBannerSettings,
-                                                bannerOffsetX: parseInt(e.target.value),
-                                            })}
-                                            className="w-full"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Banner X"
+                                        unit="px"
+                                        min={-50}
+                                        max={50}
+                                        value={displaySettings.imageBannerSettings?.bannerOffsetX || 0}
+                                        onChange={(value) => updateDisplaySetting('imageBannerSettings', {
+                                            ...displaySettings.imageBannerSettings,
+                                            bannerOffsetX: value,
+                                        })}
+                                    />
                                 </div>
                             )}
                         </div>
@@ -2206,19 +2114,15 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                     
                     {heroData.heroLogo && (
                         <div className="space-y-3 mt-3">
-                            <div>
-                                <label htmlFor="logo-scale" className="text-xs text-gray-400">Logo Scale: {logoSettings.scale.toFixed(1)}x</label>
-                                <input
-                                    id="logo-scale"
-                                    type="range"
-                                    min="0.3"
-                                    max="3"
-                                    step="0.1"
-                                    value={logoSettings.scale}
-                                    onChange={(e) => updateLogoSettings({ scale: parseFloat(e.target.value) })}
-                                    className="w-full"
-                                />
-                            </div>
+                            <SliderField
+                                label="Logo Scale"
+                                unit="x"
+                                min={0.3}
+                                max={3}
+                                step={0.1}
+                                value={logoSettings.scale}
+                                onChange={(value) => updateLogoSettings({ scale: value })}
+                            />
 
                             <div>
                                 <span className="block text-xs text-gray-400 mb-1">Logo Color</span>
@@ -2250,28 +2154,22 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                     Logo Position
                                 </summary>
                                 <div className="space-y-3 p-3 bg-marvel-dark rounded-b border border-t-0 border-marvel-border">
-                                    <div>
-                                        <label className="text-xs text-gray-400">X: {logoSettings.offsetX}px</label>
-                                        <input
-                                            type="range"
-                                            min="-100"
-                                            max="100"
-                                            value={logoSettings.offsetX}
-                                            onChange={(e) => updateLogoSettings({ offsetX: parseInt(e.target.value) })}
-                                            className="w-full"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="text-xs text-gray-400">Y: {logoSettings.offsetY}px</label>
-                                        <input
-                                            type="range"
-                                            min="-100"
-                                            max="100"
-                                            value={logoSettings.offsetY}
-                                            onChange={(e) => updateLogoSettings({ offsetY: parseInt(e.target.value) })}
-                                            className="w-full"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="X"
+                                        unit="px"
+                                        min={-100}
+                                        max={100}
+                                        value={logoSettings.offsetX}
+                                        onChange={(value) => updateLogoSettings({ offsetX: value })}
+                                    />
+                                    <SliderField
+                                        label="Y"
+                                        unit="px"
+                                        min={-100}
+                                        max={100}
+                                        value={logoSettings.offsetY}
+                                        onChange={(value) => updateLogoSettings({ offsetY: value })}
+                                    />
                                 </div>
                             </details>
                         </div>
@@ -2720,67 +2618,56 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                             {/* Portrait Settings for this page */}
                             {page.portraitImage && (
                                 <div className="space-y-2 mt-3 pt-3 border-t border-marvel-border/50">
-                                    <div>
-                                        <label className="block text-[10px] text-gray-400 mb-1">Scale: {(page.portraitSettings?.scale || 1).toFixed(1)}x</label>
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="3"
-                                            step="0.1"
-                                            value={page.portraitSettings?.scale || 1}
-                                            onChange={(e) => updatePagePortraitSettings(page.id, { scale: parseFloat(e.target.value) })}
-                                            className="w-full h-1"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Scale"
+                                        unit="x"
+                                        size="sm"
+                                        min={0.5}
+                                        max={3}
+                                        step={0.1}
+                                        value={page.portraitSettings?.scale || 1}
+                                        onChange={(value) => updatePagePortraitSettings(page.id, { scale: value })}
+                                    />
                                     
-                                    <div>
-                                        <label className="block text-[10px] text-gray-400 mb-1">Horizontal: {page.portraitSettings?.offsetX || 0}%</label>
-                                        <input
-                                            type="range"
-                                            min="-50"
-                                            max="50"
-                                            value={page.portraitSettings?.offsetX || 0}
-                                            onChange={(e) => updatePagePortraitSettings(page.id, { offsetX: parseInt(e.target.value) })}
-                                            className="w-full h-1"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Horizontal"
+                                        unit="%"
+                                        size="sm"
+                                        min={-50}
+                                        max={50}
+                                        value={page.portraitSettings?.offsetX || 0}
+                                        onChange={(value) => updatePagePortraitSettings(page.id, { offsetX: value })}
+                                    />
                                     
-                                    <div>
-                                        <label className="block text-[10px] text-gray-400 mb-1">Vertical: {page.portraitSettings?.offsetY || 0}%</label>
-                                        <input
-                                            type="range"
-                                            min="-50"
-                                            max="50"
-                                            value={page.portraitSettings?.offsetY || 0}
-                                            onChange={(e) => updatePagePortraitSettings(page.id, { offsetY: parseInt(e.target.value) })}
-                                            className="w-full h-1"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Vertical"
+                                        unit="%"
+                                        size="sm"
+                                        min={-50}
+                                        max={50}
+                                        value={page.portraitSettings?.offsetY || 0}
+                                        onChange={(value) => updatePagePortraitSettings(page.id, { offsetY: value })}
+                                    />
                                     
-                                    <div>
-                                        <label className="block text-[10px] text-gray-400 mb-1">Edge Fade: {page.portraitSettings?.fadeAmount ?? 50}%</label>
-                                        <input
-                                            type="range"
-                                            min="0"
-                                            max="100"
-                                            value={page.portraitSettings?.fadeAmount ?? 50}
-                                            onChange={(e) => updatePagePortraitSettings(page.id, { fadeAmount: parseInt(e.target.value) })}
-                                            className="w-full h-1"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Edge Fade"
+                                        unit="%"
+                                        size="sm"
+                                        min={0}
+                                        max={100}
+                                        value={page.portraitSettings?.fadeAmount ?? 50}
+                                        onChange={(value) => updatePagePortraitSettings(page.id, { fadeAmount: value })}
+                                    />
                                     
-                                    <div>
-                                        <label className="block text-[10px] text-gray-400 mb-1">Right Fade: {page.portraitSettings?.rightFade ?? 0}%</label>
-                                        <input
-                                            type="range"
-                                            min="0"
-                                            max="100"
-                                            value={page.portraitSettings?.rightFade ?? 0}
-                                            onChange={(e) => updatePagePortraitSettings(page.id, { rightFade: parseInt(e.target.value) })}
-                                            aria-label="Right Fade"
-                                            className="w-full h-1"
-                                        />
-                                    </div>
+                                    <SliderField
+                                        label="Right Fade"
+                                        unit="%"
+                                        size="sm"
+                                        min={0}
+                                        max={100}
+                                        value={page.portraitSettings?.rightFade ?? 0}
+                                        onChange={(value) => updatePagePortraitSettings(page.id, { rightFade: value })}
+                                    />
                                     
                                     <label className="flex items-center gap-2 cursor-pointer">
                                         <input
@@ -2829,33 +2716,27 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
                         {/* Per-Page Content Offset */}
                         <div className="mb-3 p-2 bg-marvel-metal rounded">
-                            <div className="flex items-center justify-between mb-1">
-                                <span className="text-xs text-gray-400">Content Vertical Offset</span>
-                                <span className="text-xs text-marvel-yellow">{page.contentOffsetY ?? 0}px</span>
-                            </div>
-                            <input
-                                type="range"
-                                min="-100"
-                                max="100"
+                            <SliderField
+                                label="Content Vertical Offset"
+                                unit="px"
+                                min={-100}
+                                max={100}
                                 value={page.contentOffsetY ?? 0}
-                                onChange={(e) => updatePageContentOffset(page.id, parseInt(e.target.value))}
-                                className="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
+                                onChange={(value) => updatePageContentOffset(page.id, value)}
+                                sliderClassName="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
                             />
                         </div>
 
                         {/* Per-Page Ability Spacing */}
                         <div className="mb-3 p-2 bg-marvel-metal rounded">
-                            <div className="flex items-center justify-between mb-1">
-                                <span className="text-xs text-gray-400">Ability Spacing</span>
-                                <span className="text-xs text-marvel-yellow">{page.abilitySpacing ?? displaySettings.abilitySpacing ?? 16}px</span>
-                            </div>
-                            <input
-                                type="range"
-                                min="0"
-                                max="24"
+                            <SliderField
+                                label="Ability Spacing"
+                                unit="px"
+                                min={0}
+                                max={24}
                                 value={page.abilitySpacing ?? displaySettings.abilitySpacing ?? 16}
-                                onChange={(e) => updatePageAbilitySpacing(page.id, parseInt(e.target.value))}
-                                className="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
+                                onChange={(value) => updatePageAbilitySpacing(page.id, value)}
+                                sliderClassName="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
                             />
                         </div>
 

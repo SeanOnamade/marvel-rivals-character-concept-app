@@ -8,6 +8,7 @@ import { openInNewTab, preloadPresetImages } from './utils';
 import { useHistory } from './hooks/useHistory';
 import FormEditor, { FormEditorHandle } from './components/FormEditor';
 import AbilityPageRenderer from './components/AbilityPageRenderer';
+import NumberField from './components/NumberField';
 import ExportButton from './components/ExportButton';
 import SaveTemplateButton from './components/SaveTemplateButton';
 import AutosaveWarning from './components/AutosaveWarning';
@@ -487,7 +488,7 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                                 className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-marvel-yellow"
                             />
                             <ZoomIn size={16} className="text-gray-400 flex-shrink-0" />
-                            <span className="text-xs text-gray-400 w-10 text-right flex-shrink-0">{previewScale}%</span>
+                            <span className="text-xs text-gray-400"><NumberField label="Preview zoom" unit="%" min={25} max={150} value={previewScale} onChange={setPreviewScale} /></span>
                         </div>
                         
                         {/* Export/Preview Loading Overlay */}
