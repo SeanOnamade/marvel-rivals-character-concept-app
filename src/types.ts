@@ -1458,7 +1458,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Combo',
-            description: 'Inflict or block damage with interchanged [orange]stances[/orange] builds up a [orange]combo[/orange] meter, providing [green]bonus health[/green] and increasing [green]ability execution speed[/green]. [orange]Combos[/orange] rapidly charge Taskmaster\'s [orange]Ultimate Ability[/orange].',
+            description: 'Inflicting or blocking damage with interchanged [orange]stances[/orange] builds up a [orange]combo[/orange] meter, providing [green]bonus health[/green] and increasing [green]ability execution speed[/green]. [orange]Combos[/orange] rapidly charge Taskmaster\'s [orange]Ultimate Ability[/orange].',
             hotkey: 'PASSIVE',
             isPassive: true,
             icon: '/heroes/taskmaster/combo.png',
@@ -1870,7 +1870,7 @@ export const HERO_PRESETS: HeroPresetConfig[] = [
         name: 'Taskmaster', 
         getData: getTaskmasterPreset,
         getDisplaySettings: () => ({
-            customBackground: '/backgrounds/q80thme87oag1.jpg',
+            customBackground: '/backgrounds/marvel-rivals-roster.jpg',
             showBackground: true,
             contentOffsetY: 60,
             abilitySpacing: 12,

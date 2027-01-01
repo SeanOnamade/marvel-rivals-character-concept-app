@@ -6,11 +6,12 @@ interface GalleryDialogProps {
     title: string;
     subtitle: React.ReactNode;
     onClose: () => void;
+    maxWidth?: string; // Tailwind max width class
     children: React.ReactNode;
 }
 
-/** Full-screen popup used by the image galleries. Closes with Escape or a click outside. */
-const GalleryDialog: React.FC<GalleryDialogProps> = ({ title, subtitle, onClose, children }) => {
+/** Full-screen popup used by the image galleries and credits. Closes with Escape or a click outside. */
+const GalleryDialog: React.FC<GalleryDialogProps> = ({ title, subtitle, onClose, maxWidth = 'max-w-3xl', children }) => {
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') onClose();
@@ -30,7 +31,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({ title, subtitle, onClose,
             onClick={onClose}
         >
             <div
-                className="bg-marvel-metal border border-marvel-border rounded-lg shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col"
+                className={`bg-marvel-metal border border-marvel-border rounded-lg shadow-2xl w-full ${maxWidth} max-h-[85vh] flex flex-col`}
                 onClick={(event) => event.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
@@ -47,7 +48,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({ title, subtitle, onClose,
                         type="button"
                         onClick={onClose}
                         className="p-1 text-gray-400 hover:text-white"
-                        aria-label="Close gallery"
+                        aria-label="Close"
                     >
                         <X className="w-4 h-4" />
                     </button>

@@ -1471,6 +1471,7 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
                                         <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto p-1">
                                             {(() => {
                                                 const allBackgrounds = [
+                                                    '/backgrounds/marvel-rivals-roster.jpg',
                                                     '/backgrounds/q80thme87oag1.jpg',
                                                     '/backgrounds/marvel-rivals-main-menu-screen-2.png',
                                                     '/backgrounds/img_gallery_card_horizontal_01.png',

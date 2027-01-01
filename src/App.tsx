@@ -9,6 +9,7 @@ import { useHistory } from './hooks/useHistory';
 import FormEditor, { FormEditorHandle } from './components/FormEditor';
 import AbilityPageRenderer from './components/AbilityPageRenderer';
 import NumberField from './components/NumberField';
+import CreditsButton from './components/CreditsButton';
 import ExportButton from './components/ExportButton';
 import SaveTemplateButton from './components/SaveTemplateButton';
 import AutosaveWarning from './components/AutosaveWarning';
@@ -297,34 +298,38 @@ function Editor({ initialState, wasRestored }: EditorProps) {
                             <h1 className="text-xl md:text-3xl font-bold text-marvel-yellow uppercase tracking-wider">
                                 Marvel Rivals Ability Builder
                             </h1>
-                            <p className="text-xs md:text-sm text-gray-400 mt-0.5 md:mt-1 hidden sm:block">
-                                Create custom hero ability pages | Assets from{' '}
-                                <a 
-                                    href="https://rivalskins.com/assets/" 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
-                                >
-                                    rivalskins.com
-                                </a>
-                                {', '}
-                                <a
-                                    href="https://psylocke.gg/assets"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
-                                >
-                                    PSYLOCKE.GG
-                                </a>
-                                {' and the '}
-                                <a
-                                    href="https://marvelrivals.fandom.com/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
-                                >
-                                    Marvel Rivals Wiki
-                                </a>
+                            <p className="text-xs md:text-sm text-gray-400 mt-0.5 md:mt-1">
+                                <span className="hidden sm:inline">
+                                    Custom hero ability pages | Assets from{' '}
+                                    <a 
+                                        href="https://rivalskins.com/assets/" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
+                                    >
+                                        rivalskins.com
+                                    </a>
+                                    {', '}
+                                    <a
+                                        href="https://psylocke.gg/assets"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
+                                    >
+                                        PSYLOCKE.GG
+                                    </a>
+                                    {', '}
+                                    <a
+                                        href="https://marvelrivals.fandom.com/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-marvel-yellow/70 hover:text-marvel-yellow underline"
+                                    >
+                                        Marvel Rivals Wiki
+                                    </a>
+                                    {' | '}
+                                </span>
+                                <CreditsButton />
                             </p>
                         </div>
                     </div>

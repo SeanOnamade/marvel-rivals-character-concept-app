@@ -286,6 +286,8 @@ Hero ability icons were sourced from [PSYLOCKE.GG](https://psylocke.gg/assets?ca
 
 Hero logos were sourced from [rivalskins.com](https://rivalskins.com/assets/hero-logos/), with Gorr's and Dracula's from the [Marvel Rivals Wiki](https://marvelrivals.fandom.com/).
 
+Taskmaster art is by [Jackson Caspersz](https://www.instagram.com/jackson_caspersz/). Credits shown on the site are listed in `src/components/CreditsButton.tsx`.
+
 ### Color Scheme
 
 With **Tailwind CSS v4**, the Marvel Rivals palette is defined in `src/index.css` inside the `@theme` block (colors, fonts, and glow shadows). The same color names are also listed in `tailwind.config.js` under `theme.extend.colors` for consistency with tooling.
