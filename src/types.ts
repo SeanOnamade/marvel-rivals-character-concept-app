@@ -1440,7 +1440,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Stance Switch I',
-            description: 'Switch [orange]stance[/orange]. E for [orange]Swordfighting[/orange]. F for [orange]Shieldfighting[/orange].',
+            description: 'Switch [orange]stance[/orange]. No cooldown. E for [orange]Swordfighting[/orange]. F for [orange]Shieldfighting[/orange].',
             hotkey: 'E',
             hotkeyConsole: 'R1',
             icon: '/heroes/taskmaster/stance-switch-i.png',
@@ -1449,7 +1449,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Stance Switch II',
-            description: 'Switch [orange]stance[/orange]. E for [orange]Brawling[/orange]. F for [orange]Archery[/orange].',
+            description: 'Switch [orange]stance[/orange]. No cooldown. E for [orange]Brawling[/orange]. F for [orange]Archery[/orange].',
             hotkey: 'F',
             hotkeyConsole: 'Triangle',
             icon: '/heroes/taskmaster/stance-switch-ii.png',
@@ -1843,6 +1843,21 @@ export const getTaskmasterPreset = (): HeroData => ({
             ],
             abilitySpacing: 19,
             contentOffsetY: 68,
+        },
+        {
+            id: generateId(),
+            title: 'Playstyle and Design',
+            abilities: [],
+            blocks: [
+                {
+                    id: generateId(),
+                    type: 'text',
+                    content: 'Taskmaster is a combo-oriented, all-rounder brawl Duelist who wants to constantly weave together his four distinct fighting styles, like moves in a fighting game.\n\nHe really just has an attack, block, and mobility move. The complexity shows up when stances come into play, which changes how these abilities work. Each stance offers unique strengths, allowing him to adapt his approach to any encounter. Swordfighting excels at dealing damage; shieldfighting, at protection; brawling at speed and CC; and archery at zoning.\n\nIdeally, approach enemies with Shieldfighting and Archery; counter their retaliation; then alternate between Swordfighting and Brawling to secure the kill.\n\nThe Muscle Memory passive encourages constant stance switching (he\'s way less effective if he doesn\'t switch his stance to get around the recovery period), while shared cooldowns for the heavy attacks, blocks, and movement abilities prevent spam.\n\nThe Combo passive rewards fluid stance switching with increased speed and survivability, while Fast Learner makes Taskmaster increasingly proficient against familiar opponents, reflecting his ability to study and adapt to opponents in the comics.\n\nHis ults are designed to charge quickly (second only to Deadpool) but be modest and situational.\n\nUltimately, his effectiveness depends not on mastering any single fighting style, but on knowing when and how to use each one.\n\nArt Credit: @jackson_caspersz on Instagram',
+                    size: 18,
+                    backgroundOpacity: 50,
+                },
+            ],
+            contentOffsetY: 88,
         },
     ],
 });
