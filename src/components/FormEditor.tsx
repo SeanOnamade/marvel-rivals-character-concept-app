@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
 import { flushSync } from 'react-dom';
-import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, TextBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped, DEFAULT_BACKGROUND } from '../types';
+import { HeroData, Role, Attack, Ability, TeamUpAbility, DisplaySettings, ContentPage, CropBounds, HeroImageSettings, IconOffset, createDefaultAttack, createDefaultAbility, createDefaultTeamUp, createDefaultPassive, createDefaultContentPage, getDefaultPortraitSettings, getDefaultHeroInfoSettings, getDefaultHeroLogoSettings, HeroLogoSettings, getDefaultRoleBadgeSettings, RoleBadgeSettings, getDefaultCropBounds, getDefaultHeroData, getDefaultFoldSettings, getDefaultDisplaySettings, HERO_PRESETS, CONSOLE_BUTTON_OPTIONS, CONSOLE_ATTACK_OPTIONS, PageBlock, PageBlockType, HeaderBlock, ColumnsBlock, ColumnData, createDefaultHeaderBlock, createDefaultAbilityBlock, createDefaultAttackBlock, createDefaultTeamUpBlock, createDefaultTextBlock, createDefaultColumnsBlock, createDefaultDividerBlock, generateId, isPortraitFlipped, getTextSize, DEFAULT_BACKGROUND } from '../types';
 import { loadTemplateFromFile, normalizeHeroData } from '../utils';
 import { ArrowUp, Plus, Trash2, Upload, Monitor, Gamepad2, ChevronDown, ChevronUp, ChevronRight, Move, Type, Crop, GripVertical, FolderOpen, Palette, Swords, FileText, Image } from 'lucide-react';
 import AutoGrowTextarea from './AutoGrowTextarea';
@@ -1187,26 +1187,24 @@ const FormEditor: React.FC<FormEditorProps> = ({ ref, heroData, onChange, displa
 
             {block.type === 'text' && (
                 <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                        <select
-                            value={block.size}
-                            onChange={(e) => onUpdate({ size: e.target.value as TextBlock['size'] })}
-                            className="text-xs bg-marvel-dark border border-marvel-border rounded px-2 py-1 text-white"
-                        >
-                            <option value="sm">Small</option>
-                            <option value="md">Medium</option>
-                            <option value="lg">Large</option>
-                        </select>
-                        <label className="flex items-center gap-1 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={block.backgroundOpacity !== undefined}
-                                onChange={(e) => onUpdate({ backgroundOpacity: e.target.checked ? 50 : undefined })}
-                                className="w-3 h-3"
-                            />
-                            <span className="text-[10px] text-gray-400">Dark background</span>
-                        </label>
-                    </div>
+                    <SliderField
+                        label="Text Size"
+                        unit="px"
+                        size="sm"
+                        min={10}
+                        max={40}
+                        value={getTextSize(block.size)}
+                        onChange={(value) => onUpdate({ size: value })}
+                    />
+                    <label className="flex items-center gap-1 w-fit cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={block.backgroundOpacity !== undefined}
+                            onChange={(e) => onUpdate({ backgroundOpacity: e.target.checked ? 50 : undefined })}
+                            className="w-3 h-3"
+                        />
+                        <span className="text-[10px] text-gray-400">Dark background</span>
+                    </label>
                     {block.backgroundOpacity !== undefined && (
                         <SliderField
                             label="Darkness"

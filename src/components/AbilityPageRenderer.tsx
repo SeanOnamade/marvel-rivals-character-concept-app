@@ -13,6 +13,7 @@ import {
     CropBounds,
     IconOffset,
     DEFAULT_BACKGROUND,
+    getTextSize,
     isCropped,
     isPortraitFlipped
 } from '../types';
@@ -607,16 +608,14 @@ const TeamUpBlockRenderer: React.FC<{
 
 // Text block renderer - renders rich text content
 const TextBlockRenderer: React.FC<{ block: TextBlock }> = ({ block }) => {
-    const sizeClasses = {
-        sm: 'text-xs',
-        md: 'text-sm',
-        lg: 'text-base',
-    };
     const hasBackground = block.backgroundOpacity !== undefined;
     return (
         <p
-            className={`${sizeClasses[block.size]} text-gray-300 leading-relaxed ${hasBackground ? 'px-3 py-2 rounded' : ''}`}
-            style={hasBackground ? { backgroundColor: `rgba(0, 0, 0, ${block.backgroundOpacity! / 100})` } : undefined}
+            className={`text-gray-300 leading-relaxed ${hasBackground ? 'px-3 py-2 rounded' : ''}`}
+            style={{
+                fontSize: `${getTextSize(block.size)}px`,
+                backgroundColor: hasBackground ? `rgba(0, 0, 0, ${block.backgroundOpacity! / 100})` : undefined,
+            }}
         >
             <ColoredText text={block.content} />
         </p>

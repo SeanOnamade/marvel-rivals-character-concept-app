@@ -129,9 +129,15 @@ export interface TeamUpBlock extends PageBlockBase {
 export interface TextBlock extends PageBlockBase {
     type: 'text';
     content: string; // Supports [green], [blue], [orange] color tags
-    size: 'sm' | 'md' | 'lg';
+    size: number | keyof typeof NAMED_TEXT_SIZES; // In pixels. Older templates have a named size
     backgroundOpacity?: number; // Darkness of the box behind the text (10-100). No box if unset
 }
+
+const NAMED_TEXT_SIZES = { sm: 12, md: 14, lg: 16, xl: 20 };
+
+/** The size of a text block in pixels */
+export const getTextSize = (size: TextBlock['size']): number =>
+    typeof size === 'number' ? size : NAMED_TEXT_SIZES[size] ?? NAMED_TEXT_SIZES.md;
 
 // Column data for columns block
 export interface ColumnData {
@@ -414,7 +420,7 @@ export const createDefaultTextBlock = (): TextBlock => ({
     id: generateId(),
     type: 'text',
     content: 'Text content goes here.',
-    size: 'md',
+    size: 14,
 });
 
 export const createDefaultColumnData = (): ColumnData => ({
@@ -1390,7 +1396,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Offensive Technique',
-            description: 'Light attack with the [orange]stance[/orange] chosen. Hold to charge a heavy attack with extended range. Heavy attacks have a short cooldown.',
+            description: 'Light attack with the [orange]stance[/orange] chosen. Hold to charge a heavy attack with extended range. Heavy attacks share a short cooldown across all [orange]stances[/orange].',
             hotkey: 'LMB',
             hotkeyConsole: 'R2',
             icon: '/heroes/taskmaster/offensive-technique.png',
@@ -1398,7 +1404,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Defensive Technique',
-            description: 'Block with the [orange]stance[/orange] chosen to mitigate damage based on the stance\'s defense rating. If the block is within close range to the enemy (~5m) and timed correctly, perform a [orange]counter[/orange] attack that fully blocks damage, grants [green]bonus health[/green], and refreshes the [orange]Tactical Maneuvers[/orange] cooldown. Blocking has a short cooldown. A [orange]stance\'s[/orange] [orange]counter[/orange] window is based on its speed rating.',
+            description: 'Hold to block incoming frontal damage, based on the [orange]stance[/orange] chosen. Time the block perfectly to [orange]counter[/orange] nearby attackers (~5m), nullifying the damage, gaining [green]bonus health[/green], and refreshing [orange]Tactical Maneuvers[/orange]. Block strength and duration scale with the [orange]stance\'s [/orange]defense rating, while the counter window scales with its speed rating. Blocks share a short cooldown across all [orange]stances[/orange].',
             hotkey: 'RMB',
             hotkeyConsole: 'L2',
             icon: '/heroes/taskmaster/defensive-technique.png',
@@ -1415,6 +1421,7 @@ export const getTaskmasterPreset = (): HeroData => ({
             isAnchor: false,
             anchorIcon: '/hero-icons/deadpool_avatar.png',
             icon: '/heroes/taskmaster/by-the-book.png',
+            characterImageCrop: { top: 5.67, left: 41.13, right: 46.96, bottom: 79.39 },
         },
         {
             id: generateId(),
@@ -1426,6 +1433,7 @@ export const getTaskmasterPreset = (): HeroData => ({
             isPassive: true,
             anchorIcon: '/hero-icons/moon-knight_avatar.png',
             icon: '/heroes/taskmaster/reckless-imitation.png',
+            characterImageCrop: { top: 5.67, left: 41.13, right: 46.96, bottom: 79.39 },
         },
     ],
     abilities: [
@@ -1450,7 +1458,7 @@ export const getTaskmasterPreset = (): HeroData => ({
         {
             id: generateId(),
             name: 'Tactical Maneuvers',
-            description: 'Move based on [orange]stance[/orange].',
+            description: 'Move based on [orange]stance[/orange]. Shares a cooldown across all [orange]stances[/orange].',
             hotkey: 'LSHIFT',
             hotkeyConsole: 'L1',
             icon: '/heroes/taskmaster/tactical-maneuvers.png',
@@ -1460,12 +1468,16 @@ export const getTaskmasterPreset = (): HeroData => ({
     passives: [
         {
             id: generateId(),
-            name: 'Fast Learner',
-            description: 'Taking/dealing damage from/against an enemy charges your [orange]Mastery[/orange] against them, increasing the [orange]counter[/orange] window against them. [orange]Mastery[/orange] decays slowly over time.',
+            name: 'Muscle Memory',
+            description: 'Performing any attack, block, or mobility ability puts the current [orange]stance[/orange] on a brief recovery cooldown (~1s). Switching [orange]stances[/orange] bypasses this recovery period, but not shared cooldowns.',
             hotkey: 'PASSIVE',
             isPassive: true,
-            icon: '/heroes/taskmaster/fast-learner.png',
+            icon: '/heroes/taskmaster/muscle-memory.png',
             iconScale: 0.7,
+            iconOffset: {
+                x: 0,
+                y: -1,
+            },
         },
         {
             id: generateId(),
@@ -1474,6 +1486,15 @@ export const getTaskmasterPreset = (): HeroData => ({
             hotkey: 'PASSIVE',
             isPassive: true,
             icon: '/heroes/taskmaster/combo.png',
+            iconScale: 0.7,
+        },
+        {
+            id: generateId(),
+            name: 'Fast Learner',
+            description: 'Taking/dealing damage from/against an enemy charges your [orange]Mastery[/orange] against them, increasing the [orange]counter[/orange] window against them. [orange]Mastery[/orange] decays slowly over time.',
+            hotkey: 'PASSIVE',
+            isPassive: true,
+            icon: '/heroes/taskmaster/fast-learner.png',
             iconScale: 0.7,
         },
     ],
@@ -1563,7 +1584,7 @@ export const getTaskmasterPreset = (): HeroData => ({
                                     attack: {
                                         id: generateId(),
                                         name: 'Bulwark + Iron Ram',
-                                        description: 'Block with the shield like Cap with limited durability. [orange]Counter[/orange] to bash, [blue]knocking[/blue] the enemy back.',
+                                        description: 'Block with the shield like Cap, indefinitely, until it breaks. [orange]Counter[/orange] to bash, [blue]knocking[/blue] the enemy back.',
                                         hotkey: 'RMB',
                                         hotkeyConsole: 'L2',
                                         icon: '/icons/captain-america/liberty-rush.png',
@@ -1733,7 +1754,7 @@ export const getTaskmasterPreset = (): HeroData => ({
                                     ability: {
                                         id: generateId(),
                                         name: 'Master of the Shield',
-                                        description: 'Manifest a massive hard-light shield that blocks all damage for a duration. Move freely while maintaining the shield, but be unable to attack.',
+                                        description: 'Manifest a massive hard-light shield that blocks all frontal damage for a duration. Move freely while maintaining the shield, but be unable to attack or use abilities.',
                                         hotkey: 'Q',
                                         hotkeyConsole: 'L3+R3',
                                         isPassive: false,
@@ -1795,7 +1816,7 @@ export const getTaskmasterPreset = (): HeroData => ({
                                     ability: {
                                         id: generateId(),
                                         name: 'Master of the Bow',
-                                        description: 'Fire an enormous hard-light explosive arrow that [blue]knocks[/blue] back and [blue]slows[/blue] everyone hit in the blast.',
+                                        description: 'Fire an enormous hard-light explosive arrow that [blue]knocks[/blue] back and [blue]slows[/blue] all enemies hit in the blast.',
                                         hotkey: 'Q',
                                         hotkeyConsole: 'L3+R3',
                                         isPassive: false,
@@ -1884,8 +1905,8 @@ export const HERO_PRESETS: HeroPresetConfig[] = [
         getDisplaySettings: () => ({
             customBackground: '/backgrounds/marvel-rivals-roster.jpg',
             showBackground: true,
-            contentOffsetY: 60,
-            abilitySpacing: 12,
+            contentOffsetY: 75,
+            abilitySpacing: 10,
         }),
     },
 ];
